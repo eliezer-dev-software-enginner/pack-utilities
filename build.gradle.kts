@@ -63,6 +63,23 @@ tasks.build {
     dependsOn(tasks.shadowJar)
 }
 
+// Android consumers only need the formatter and cannot consume the Java 21
+// PDF/desktop utility artifact. Compile the same source as a small Java 17 JAR
+// instead of copying its masking rules into each mobile library.
+val compileAndroidFormatters by tasks.registering(JavaCompile::class) {
+    source(file("src/main/java/pack/utilities/FormatterPack.java"))
+    classpath = files()
+    destinationDirectory.set(layout.buildDirectory.dir("classes/java/androidFormatters"))
+    options.release.set(17)
+}
+
+val androidFormattersJar by tasks.registering(Jar::class) {
+    dependsOn(compileAndroidFormatters)
+    archiveBaseName.set("pack-formatters")
+    from(compileAndroidFormatters.flatMap { it.destinationDirectory })
+    manifest.attributes["Automatic-Module-Name"] = "pack.utilities.formatters"
+}
+
 // Publish the modular plain JAR for consumers using Maven local.
 publishing {
     publications {
@@ -72,6 +89,14 @@ publishing {
             pom {
                 name.set("pack-utilities")
                 description.set("Utilities used across the Megalodonte ecosystem")
+            }
+        }
+        create<MavenPublication>("androidFormatters") {
+            artifactId = "pack-formatters"
+            artifact(androidFormattersJar)
+            pom {
+                name.set("pack-formatters")
+                description.set("Java 17 Brazilian input formatters for Android consumers")
             }
         }
     }

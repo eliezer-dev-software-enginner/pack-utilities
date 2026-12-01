@@ -52,6 +52,16 @@ boolean valid = ValidatorPack.isValidCep(postalCode);    // true
 String reais = CurrencyPack.toBRLCurrency("10.00");
 ```
 
+Android libraries that need only the input masks can use the Java 17 artifact
+without bringing the PDF/Jackson dependencies into the application:
+
+```kotlin
+implementation("pack.utilities:pack-formatters:1.0.0")
+```
+
+`pack-formatters` contains the same `pack.utilities.FormatterPack` source as the
+main artifact; it is a focused runtime variant, not a separate implementation.
+
 ## Data-driven PDF
 
 Applications keep document layout in a JSONC resource and pass only the document data:
