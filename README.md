@@ -93,7 +93,6 @@ template containing repetition, conditional content, pagination, and a table.
 
 ## License
 
-This repository does not currently include a project license. The bundled DejaVu fonts retain
-their own license in
+This project is licensed under the [MIT License](LICENSE). The bundled DejaVu
+fonts retain their own license in
 [`src/main/resources/pack/utilities/pdf/fonts/LICENSE.txt`](src/main/resources/pack/utilities/pdf/fonts/LICENSE.txt).
-Project usage and distribution terms must be defined by the maintainers.
