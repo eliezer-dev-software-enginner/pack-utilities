@@ -46,6 +46,12 @@ final class InvoicePdf {
 call, and closes all resources that it opens. The caller owns and must close the
 template `InputStream`.
 
+If the JSONC template is already available in memory, use the `String` overload:
+
+```java
+DataPdf.write(destination, jsonc, data);
+```
+
 ## JSONC syntax
 
 Templates accept standard JSON plus:

@@ -12,8 +12,10 @@ import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -32,6 +34,16 @@ public final class DataPdf {
             .build();
 
     private DataPdf() {
+    }
+
+    /**
+     * Writes a document from an in-memory JSONC template.
+     */
+    public static void write(Path destination, String jsonc, Object data) throws IOException {
+        Objects.requireNonNull(jsonc, "jsonc");
+        try (InputStream template = new ByteArrayInputStream(jsonc.getBytes(StandardCharsets.UTF_8))) {
+            write(destination, template, data);
+        }
     }
 
     /**

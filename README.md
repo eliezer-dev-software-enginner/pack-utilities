@@ -77,6 +77,12 @@ try (var template = MyDocument.class.getResourceAsStream("/pdf/order.jsonc")) {
 }
 ```
 
+When the JSONC template is already in memory, pass it directly as a `String`:
+
+```java
+DataPdf.write(destination, jsonc, data);
+```
+
 Templates use `${field}` expressions in `TEXT`, `IMAGE`, and `TABLE` headers/cells. `REPEAT`
 iterates over lists, `IF` controls optional blocks, and `pageHeader` is rendered again on
 every page. The library ships DejaVu Sans regular and bold at:

@@ -21,6 +21,30 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void rendersJsoncProvidedAsString() throws Exception {
+        String jsonc = """
+                {
+                  // A String overload must preserve JSONC support.
+                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
+                  "fonts": {
+                    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+                  },
+                  "body": [
+                    {"type": "TEXT", "value": "${message}", "fontSize": 12},
+                  ],
+                }
+                """;
+        Path output = directory.resolve("string-template.pdf");
+
+        DataPdf.write(output, jsonc, Map.of("message", "Template JSONC em memória"));
+
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            assertTrue(new PDFTextStripper().getText(document).contains("Template JSONC em memória"));
+        }
+    }
+
+    @Test
     void rendersJsoncDataRepeatsConditionsTablesAndPagination() throws Exception {
         String template = """
                 {
