@@ -4,8 +4,9 @@ plugins {
     id("com.gradleup.shadow") version "9.2.2"
 }
 
-group = "pack.utilities"
-version = "1.0.0"
+val jitpackBuild = System.getenv("JITPACK") == "true"
+group = if (jitpackBuild) System.getenv("GROUP") else "pack.utilities"
+version = if (jitpackBuild) System.getenv("VERSION") else "1.0.0"
 
 repositories {
     mavenCentral()

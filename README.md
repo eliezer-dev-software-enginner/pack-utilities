@@ -15,6 +15,20 @@ The repository includes the Gradle Wrapper, so a separate Gradle installation is
   columns, rules, conditions, repetition, styled paginated tables, and repeated
   page headers.
 
+## Installation
+
+Applications normally consume the independently tagged JitPack publications:
+
+```kotlin
+repositories { mavenCentral(); maven { url = uri("https://jitpack.io") } }
+dependencies {
+    implementation("com.github.eliezer-dev-software-enginner:pack-utilities:0.0.0")
+}
+```
+
+The version is a fixed Git tag from this repository. Update consumers only
+after the corresponding tag builds successfully on JitPack.
+
 ## Local build and usage
 
 From the repository root, with JDK 21:
@@ -56,8 +70,11 @@ Android libraries that need only the input masks can use the Java 17 artifact
 without bringing the PDF/Jackson dependencies into the application:
 
 ```kotlin
-implementation("pack.utilities:pack-formatters:1.0.0")
+implementation("com.github.eliezer-dev-software-enginner:pack-formatters:0.0.0")
 ```
+
+With Maven Local, its coordinate remains
+`pack.utilities:pack-formatters:1.0.0`.
 
 `pack-formatters` contains the same `pack.utilities.FormatterPack` source as the
 main artifact; it is a focused runtime variant, not a separate implementation.
