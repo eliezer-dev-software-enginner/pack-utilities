@@ -80,8 +80,12 @@ try (var template = MyDocument.class.getResourceAsStream("/pdf/order.jsonc")) {
 When the JSONC template is already in memory, pass it directly as a `String`:
 
 ```java
+DataPdf.write(destination, jsonc);
 DataPdf.write(destination, jsonc, data);
 ```
+
+The two-argument overload renders literal template content without external data.
+Use the three-argument overload when the template contains `${field}` expressions.
 
 Templates use `${field}` expressions in `TEXT`, `IMAGE`, and `TABLE` headers/cells. `REPEAT`
 iterates over lists, `IF` controls optional blocks, and `pageHeader` is rendered again on

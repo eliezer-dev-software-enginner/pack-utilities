@@ -49,8 +49,12 @@ template `InputStream`.
 If the JSONC template is already available in memory, use the `String` overload:
 
 ```java
+DataPdf.write(destination, jsonc);
 DataPdf.write(destination, jsonc, data);
 ```
+
+The two-argument overload uses an empty data object, so it is intended for JSONC
+templates with literal content. Use the three-argument overload for `${field}` expressions.
 
 ## JSONC syntax
 

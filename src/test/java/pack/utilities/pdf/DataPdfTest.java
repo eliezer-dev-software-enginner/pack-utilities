@@ -21,6 +21,29 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void rendersJsoncStringWithoutExternalData() throws Exception {
+        String jsoncData = """
+                {
+                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
+                  "fonts": {
+                    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+                  },
+                  "body": [
+                    {"type": "TEXT", "value": "Documento sem dados externos", "fontSize": 12}
+                  ]
+                }
+                """;
+        Path output = directory.resolve("string-template-without-data.pdf");
+
+        DataPdf.write(output, jsoncData);
+
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            assertTrue(new PDFTextStripper().getText(document).contains("Documento sem dados externos"));
+        }
+    }
+
+    @Test
     void rendersJsoncProvidedAsString() throws Exception {
         String jsonc = """
                 {
