@@ -170,6 +170,11 @@ public final class DataPdf {
         }
 
         private void drawText(JsonNode element, JsonNode context) throws IOException {
+            // position is opt-in so existing templates keep their vertical-flow semantics.
+            if (element.path("position").isObject()) {
+                drawAbsoluteText(element, context);
+                return;
+            }
             float size = (float) element.path("fontSize").asDouble(10);
             float spacing = (float) element.path("spacingAfter").asDouble(7);
             PDFont font = element.path("bold").asBoolean() ? bold : regular;
@@ -193,6 +198,68 @@ public final class DataPdf {
                 y -= size + 3;
             }
             y -= spacing;
+        }
+
+        private void drawAbsoluteText(JsonNode element, JsonNode context) throws IOException {
+            JsonNode position = element.path("position");
+            // Visual editors use a top-left origin; values remain in PDF points, not screen pixels.
+            float x = requiredPosition(position, "x");
+            float top = requiredPosition(position, "y");
+            float availableWidth = position.has("width")
+                    ? requiredPositivePosition(position, "width")
+                    : page.getMediaBox().getWidth() - x;
+            if (x < 0 || top < 0 || x + availableWidth > page.getMediaBox().getWidth()) {
+                throw new IllegalArgumentException("Posição absoluta de TEXT fora da largura ou do topo da página");
+            }
+
+            float size = (float) element.path("fontSize").asDouble(10);
+            float lineHeight = (float) element.path("lineHeight").asDouble(size + 3);
+            if (size <= 0 || lineHeight <= 0) {
+                throw new IllegalArgumentException("TEXT absoluto exige fontSize e lineHeight positivos");
+            }
+            PDFont font = element.path("bold").asBoolean() ? bold : regular;
+            String value = interpolate(element.path("value").asText(""), context).replaceAll("[\\r\\n]+", " ");
+            List<String> lines = wrap(value, font, size, availableWidth);
+            // PDFBox positions text by its baseline from the bottom-left, so convert the
+            // editor's top edge using the embedded font ascent.
+            float ascent = font.getFontDescriptor().getAscent() / 1000f * size;
+            float baseline = page.getMediaBox().getHeight() - top - ascent;
+            float lastBaseline = baseline - lineHeight * Math.max(0, lines.size() - 1);
+            if (lastBaseline < 0) {
+                throw new IllegalArgumentException("TEXT absoluto ultrapassa a base da página");
+            }
+
+            // Absolute elements deliberately do not mutate the flow cursor (y).
+            setNonStrokingColor(element, "color", 0, 0, 0);
+            for (int index = 0; index < lines.size(); index++) {
+                String line = lines.get(index);
+                float lineWidth = width(line, font, size);
+                float lineX = switch (element.path("align").asText("LEFT").toUpperCase(Locale.ROOT)) {
+                    case "CENTER" -> x + Math.max(0, (availableWidth - lineWidth) / 2);
+                    case "RIGHT" -> x + Math.max(0, availableWidth - lineWidth);
+                    default -> x;
+                };
+                stream.beginText();
+                stream.setFont(font, size);
+                stream.newLineAtOffset(lineX, baseline - index * lineHeight);
+                stream.showText(line);
+                stream.endText();
+            }
+            stream.setNonStrokingColor(0, 0, 0);
+        }
+
+        private static float requiredPosition(JsonNode position, String field) {
+            JsonNode value = position.path(field);
+            if (!value.isNumber() || !Double.isFinite(value.asDouble())) {
+                throw new IllegalArgumentException("position." + field + " deve ser um número finito");
+            }
+            return (float) value.asDouble();
+        }
+
+        private static float requiredPositivePosition(JsonNode position, String field) {
+            float value = requiredPosition(position, field);
+            if (value <= 0) throw new IllegalArgumentException("position." + field + " deve ser positivo");
+            return value;
         }
 
         private void drawBand(JsonNode element, JsonNode context) throws IOException {

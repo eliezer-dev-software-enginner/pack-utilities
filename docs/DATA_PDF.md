@@ -172,6 +172,26 @@ while the header itself is being rendered, so an oversized header is not split.
 Elements may cause automatic page breaks when their required height would cross
 the bottom margin.
 
+### Absolute text positioning
+
+`TEXT` supports an optional `position` object. Coordinates are PDF points measured
+from the top-left corner of the page, matching the coordinate system normally used
+by visual editors:
+
+```jsonc
+{
+  "type": "TEXT",
+  "value": "Positioned text",
+  "fontSize": 11,
+  "position": { "x": 180, "y": 96, "width": 160 }
+}
+```
+
+`x` and `y` are required non-negative numbers. `width` is optional and defaults to
+the remaining page width; when present it must be positive. Positioned text does
+not move the normal flow cursor and does not trigger automatic pagination. Elements
+without `position` preserve the existing top-to-bottom flow behavior.
+
 ## Data paths and expressions
 
 An expression has the form `${path.to.value}`:

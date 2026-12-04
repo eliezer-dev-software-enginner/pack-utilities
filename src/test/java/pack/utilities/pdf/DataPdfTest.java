@@ -3,6 +3,7 @@ package pack.utilities.pdf;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
+import org.apache.pdfbox.text.TextPosition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -10,6 +11,7 @@ import java.io.ByteArrayInputStream;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -19,6 +21,49 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataPdfTest {
     @TempDir Path directory;
+
+    @Test
+    void rendersTextAtAbsoluteTopLeftPositionWithoutMovingFlowCursor() throws Exception {
+        String jsonc = """
+                {
+                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
+                  "fonts": {
+                    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+                  },
+                  "body": [
+                    {"type": "TEXT", "value": "Absoluto", "fontSize": 12,
+                     "position": {"x": 150, "y": 200, "width": 120}},
+                    {"type": "TEXT", "value": "Fluxo", "fontSize": 12}
+                  ]
+                }
+                """;
+        Path output = directory.resolve("absolute-text.pdf");
+
+        DataPdf.write(output, jsonc);
+
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition absolute = positions.stream()
+                    .filter(position -> "A".equals(position.getUnicode()))
+                    .findFirst().orElseThrow();
+            TextPosition flow = positions.stream()
+                    .filter(position -> "F".equals(position.getUnicode()))
+                    .findFirst().orElseThrow();
+            assertEquals(150, absolute.getXDirAdj(), 0.5);
+            // TextPosition reports the baseline; subtract ascent to recover our top-left contract.
+            float renderedTop = absolute.getYDirAdj()
+                    - absolute.getFont().getFontDescriptor().getAscent() / 1000f * absolute.getFontSizeInPt();
+            assertEquals(200, renderedTop, 1.0);
+            assertEquals(36, flow.getXDirAdj(), 0.5);
+        }
+    }
 
     @Test
     void rendersJsoncStringWithoutExternalData() throws Exception {

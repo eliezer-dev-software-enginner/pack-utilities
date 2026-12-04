@@ -89,7 +89,12 @@ Use the three-argument overload when the template contains `${field}` expression
 
 Templates use `${field}` expressions in `TEXT`, `IMAGE`, and `TABLE` headers/cells. `REPEAT`
 iterates over lists, `IF` controls optional blocks, and `pageHeader` is rendered again on
-every page. The library ships DejaVu Sans regular and bold at:
+every page.
+
+`TEXT` may also declare `position: {x, y, width}` in PDF points measured from the
+top-left page corner. Positioned text is independent from the normal vertical flow.
+
+The library ships DejaVu Sans regular and bold at:
 
 - `/pack/utilities/pdf/fonts/DejaVuSans.ttf`
 - `/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf`
