@@ -112,7 +112,8 @@ every page.
 top-left page corner. Positioned text is independent from the normal vertical flow.
 `IMAGE` supports the same absolute coordinate system with
 `position: {x, y, width, height}`; its dimensions are exact and it also remains
-independent from the vertical flow.
+independent from the vertical flow. `preserveRatio` defaults to `true` and fits
+the source image inside that rectangle without distortion.
 `LINE` may use `position: {x, y, width}` for an absolute segment; the position
 width is its length, while the element-level `width` is its stroke thickness.
 

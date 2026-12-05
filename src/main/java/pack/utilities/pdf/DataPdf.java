@@ -352,7 +352,8 @@ public final class DataPdf {
             if (bytes == null) return;
             PDImageXObject image = PDImageXObject.createFromByteArray(document, bytes, "data-pdf-image");
             if (element.path("position").isObject()) {
-                drawAbsoluteImage(element.path("position"), image);
+                drawAbsoluteImage(element.path("position"), image,
+                        element.path("preserveRatio").asBoolean(true));
                 return;
             }
 
@@ -402,7 +403,8 @@ public final class DataPdf {
          * Por exemplo, {@code x=40, y=60, width=100, height=80} ocupa o retângulo
          * iniciado 40 pontos à direita e 60 pontos abaixo do topo da página.
          */
-        private void drawAbsoluteImage(JsonNode position, PDImageXObject image) throws IOException {
+        private void drawAbsoluteImage(JsonNode position, PDImageXObject image,
+                                       boolean preserveRatio) throws IOException {
             float x = requiredPosition(position, "x");
             float top = requiredPosition(position, "y");
             float width = requiredPositivePosition(position, "width");
@@ -413,9 +415,20 @@ public final class DataPdf {
                 throw new IllegalArgumentException("Posição absoluta de IMAGE fora da página");
             }
 
+            float renderedWidth = width;
+            float renderedHeight = height;
+            if (preserveRatio) {
+                // A imagem cabe na caixa sem deformar: 20x10 em uma caixa 80x80 vira 80x40.
+                float scale = Math.min(width / image.getWidth(), height / image.getHeight());
+                renderedWidth = image.getWidth() * scale;
+                renderedHeight = image.getHeight() * scale;
+            }
+            float horizontalOffset = (width - renderedWidth) / 2;
+            float verticalOffset = (height - renderedHeight) / 2;
             // O editor mede y a partir do topo; o PDFBox mede a partir da base.
-            float pdfY = pageHeight - top - height;
-            stream.drawImage(image, x, pdfY, width, height);
+            float pdfX = x + horizontalOffset;
+            float pdfY = pageHeight - top - verticalOffset - renderedHeight;
+            stream.drawImage(image, pdfX, pdfY, renderedWidth, renderedHeight);
         }
 
         /**
