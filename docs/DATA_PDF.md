@@ -334,9 +334,9 @@ properties with `position`:
 All four values are PDF points. `x` and `y` are measured from the page's
 top-left corner, while `width` and `height` are required positive dimensions.
 The complete rectangle must remain inside the page. `preserveRatio` defaults to
-`true`; when enabled, the image is scaled to fit inside the rectangle and
-centered in the unused space. When `false`, the image fills the rectangle and
-may be stretched. An absolute image does not move the normal flow cursor and
+`true`; when enabled, the image is scaled to fit inside the rectangle and keeps
+its top-left anchor at `x/y`. When `false`, the image fills the rectangle and may
+be stretched. An absolute image does not move the normal flow cursor and
 ignores `maxWidth`, `maxHeight`, `align`, and `spacingAfter`.
 
 `maxWidth` and `maxHeight` apply to the complete image canvas. White or

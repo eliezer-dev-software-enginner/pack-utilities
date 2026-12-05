@@ -106,9 +106,9 @@ class DataPdfTest {
                 }
             }
             assertEquals(150, minX, 1);
-            assertEquals(220, minY, 1);
+            assertEquals(200, minY, 1);
             assertEquals(229, maxX, 1);
-            assertEquals(259, maxY, 1);
+            assertEquals(239, maxY, 1);
         }
     }
 

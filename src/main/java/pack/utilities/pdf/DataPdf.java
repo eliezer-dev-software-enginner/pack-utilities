@@ -423,12 +423,12 @@ public final class DataPdf {
                 renderedWidth = image.getWidth() * scale;
                 renderedHeight = image.getHeight() * scale;
             }
-            float horizontalOffset = (width - renderedWidth) / 2;
-            float verticalOffset = (height - renderedHeight) / 2;
+            // ImageView mantém o conteúdo no canto superior esquerdo quando a
+            // proporção reduz a área útil; o PDF repete essa mesma âncora para
+            // que x/y tenham a mesma leitura no canvas e no documento final.
             // O editor mede y a partir do topo; o PDFBox mede a partir da base.
-            float pdfX = x + horizontalOffset;
-            float pdfY = pageHeight - top - verticalOffset - renderedHeight;
-            stream.drawImage(image, pdfX, pdfY, renderedWidth, renderedHeight);
+            float pdfY = pageHeight - top - renderedHeight;
+            stream.drawImage(image, x, pdfY, renderedWidth, renderedHeight);
         }
 
         /**
