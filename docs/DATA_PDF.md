@@ -354,6 +354,23 @@ Draws a horizontal rule across the writable page width.
 | `color` | string | `#000000` | Stroke color as `#RRGGBB`. |
 | `spacingAfter` | number | `8` | Vertical space after the rule. |
 
+Visual editors may position a line independently from the vertical flow:
+
+```jsonc
+{
+  "type": "LINE",
+  "width": 2,
+  "color": "#1F2937",
+  "position": { "x": 40, "y": 120, "width": 180 }
+}
+```
+
+Inside `position`, `width` is the horizontal length measured from `x`. The
+element-level `width` remains the stroke thickness. Coordinates use PDF points
+from the page's top-left corner. The complete stroke must remain inside the page;
+an absolute line does not move the normal flow cursor and ignores
+`spacingAfter`.
+
 ### `SPACER`
 
 Consumes vertical space.

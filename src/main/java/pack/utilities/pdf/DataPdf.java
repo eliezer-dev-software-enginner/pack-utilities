@@ -410,7 +410,16 @@ public final class DataPdf {
             stream.drawImage(image, x, pdfY, width, height);
         }
 
+        /**
+         * Desenha uma linha na posição absoluta solicitada ou preserva o modo
+         * histórico de régua no fluxo vertical quando {@code position} não existe.
+         */
         private void drawLine(JsonNode element) throws IOException {
+            if (element.path("position").isObject()) {
+                drawAbsoluteLine(element);
+                return;
+            }
+
             ensure(8);
             stream.setLineWidth((float) element.path("width").asDouble(.5));
             setStrokingColor(element, "color", 0, 0, 0);
@@ -419,6 +428,37 @@ public final class DataPdf {
             stream.stroke();
             stream.setStrokingColor(0, 0, 0);
             y -= (float) element.path("spacingAfter").asDouble(8);
+        }
+
+        /**
+         * Desenha uma linha com origem superior esquerda sem alterar o cursor do
+         * fluxo. {@code position.width} é o comprimento, enquanto o {@code width}
+         * do elemento continua representando a espessura do traço.
+         */
+        private void drawAbsoluteLine(JsonNode element) throws IOException {
+            JsonNode position = element.path("position");
+            float x = requiredPosition(position, "x");
+            float top = requiredPosition(position, "y");
+            float length = requiredPositivePosition(position, "width");
+            float strokeWidth = (float) element.path("width").asDouble(.5);
+            float pageWidth = page.getMediaBox().getWidth();
+            float pageHeight = page.getMediaBox().getHeight();
+            if (!Float.isFinite(strokeWidth) || strokeWidth <= 0) {
+                throw new IllegalArgumentException("LINE absoluta exige width positivo");
+            }
+            if (x < 0 || top < 0 || x + length > pageWidth || top + strokeWidth > pageHeight) {
+                throw new IllegalArgumentException("Posição absoluta de LINE fora da página");
+            }
+
+            // O traço fica centralizado no retângulo visual iniciado em top.
+            // Exemplo: top=200 e espessura=4 desenham entre y=200 e y=204.
+            float pdfY = pageHeight - top - strokeWidth / 2;
+            stream.setLineWidth(strokeWidth);
+            setStrokingColor(element, "color", 0, 0, 0);
+            stream.moveTo(x, pdfY);
+            stream.lineTo(x + length, pdfY);
+            stream.stroke();
+            stream.setStrokingColor(0, 0, 0);
         }
 
         private void drawTable(JsonNode element, JsonNode context) throws IOException {
