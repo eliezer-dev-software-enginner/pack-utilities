@@ -262,6 +262,14 @@ public final class DataPdf {
             return value;
         }
 
+        /**
+         * Renderiza o tipo JSONC legado {@code BAND}. Novos templates devem compor
+         * {@code LINE} e, quando necessário, {@code TEXT}; o comportamento antigo é
+         * mantido para que documentos existentes continuem reproduzíveis.
+         *
+         * @deprecated use elementos {@code LINE} e {@code TEXT} no template
+         */
+        @Deprecated(since = "1.0.0", forRemoval = false)
         private void drawBand(JsonNode element, JsonNode context) throws IOException {
             float height = (float) element.path("height").asDouble(24);
             float spacing = (float) element.path("spacingAfter").asDouble(7);

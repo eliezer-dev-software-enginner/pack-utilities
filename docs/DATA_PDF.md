@@ -229,8 +229,9 @@ other Jackson-compatible objects can be supplied.
 ## Element reference
 
 Every element requires `type`. Type names are case-insensitive. Supported types
-are `TEXT`, `BAND`, `IMAGE`, `LINE`, `SPACER`, `TABLE`, `COLUMNS`, `REPEAT`, and
+are `TEXT`, `IMAGE`, `LINE`, `SPACER`, `TABLE`, `COLUMNS`, `REPEAT`, and
 `IF`. An unknown or missing type throws `IllegalArgumentException`.
+`BAND` remains accepted only for compatibility with existing templates.
 
 ### `TEXT`
 
@@ -259,10 +260,12 @@ Renders interpolated text and wraps it to the writable page width.
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
 normalized while wrapping. Explicit multiline text is not preserved.
 
-### `BAND`
+### `BAND` (deprecated)
 
-Renders a full-width colored band with one fitted text label. It is useful for
-section headers and status blocks without placing coordinates in application code.
+`BAND` is retained so existing templates keep rendering, but it should not be
+used in new templates. Compose `LINE` for the horizontal visual element and a
+separate `TEXT` when a label is required. This separates the rule from its
+content and matches visual editors that position both elements independently.
 
 ```jsonc
 {

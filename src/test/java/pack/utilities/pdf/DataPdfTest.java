@@ -260,7 +260,7 @@ class DataPdfTest {
     }
 
     @Test
-    void rendersColumnsBandsAndBrandedTableStyles() throws Exception {
+    void rendersColumnsLegacyBandsAndBrandedTableStyles() throws Exception {
         String template = """
                 {
                   "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
@@ -315,7 +315,7 @@ class DataPdfTest {
     }
 
     @Test
-    void shrinkBandPreservesCompleteValueInsteadOfEllipsis() throws Exception {
+    void legacyShrinkBandPreservesCompleteValueInsteadOfEllipsis() throws Exception {
         String template = """
                 {
                   "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 220},
