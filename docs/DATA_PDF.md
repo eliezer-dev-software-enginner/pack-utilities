@@ -316,6 +316,24 @@ image when both source dimensions are below the configured maxima. HTTP URLs,
 data URLs, and `file:` URIs are not fetched or decoded; pass a filesystem path.
 If neither the path nor fallback yields bytes, the element renders nothing.
 
+Visual editors may opt into absolute placement by replacing the flow sizing
+properties with `position`:
+
+```jsonc
+{
+  "type": "IMAGE",
+  "fallbackResource": "/assets/default-logo.png",
+  "position": { "x": 40, "y": 60, "width": 100, "height": 80 }
+}
+```
+
+All four values are PDF points. `x` and `y` are measured from the page's
+top-left corner, while `width` and `height` are required positive dimensions.
+The complete rectangle must remain inside the page. An absolute image uses the
+declared dimensions exactly, does not preserve its aspect ratio automatically,
+does not move the normal flow cursor, and ignores `maxWidth`, `maxHeight`,
+`align`, and `spacingAfter`.
+
 `maxWidth` and `maxHeight` apply to the complete image canvas. White or
 transparent margins embedded in the source file therefore consume layout space
 and make the visible artwork appear smaller or farther from the page edge. Trim

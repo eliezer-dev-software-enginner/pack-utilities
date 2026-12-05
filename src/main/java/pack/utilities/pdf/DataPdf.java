@@ -334,7 +334,28 @@ public final class DataPdf {
             y = lowestY - spacing;
         }
 
+        /**
+         * Carrega e desenha uma imagem no modo absoluto ou no fluxo vertical legado.
+         * A presença de {@code position} ativa coordenadas com origem no canto superior
+         * esquerdo, sem alterar o cursor usado pelos demais elementos do fluxo.
+         */
         private void drawImage(JsonNode element, JsonNode context) throws IOException {
+            byte[] bytes = imageBytes(element, context);
+            if (bytes == null) return;
+            PDImageXObject image = PDImageXObject.createFromByteArray(document, bytes, "data-pdf-image");
+            if (element.path("position").isObject()) {
+                drawAbsoluteImage(element.path("position"), image);
+                return;
+            }
+
+            drawFlowImage(element, image);
+        }
+
+        /**
+         * Resolve primeiro um arquivo informado por {@code path} e, quando ele não
+         * existe, tenta {@code fallbackResource} no classpath da aplicação.
+         */
+        private byte[] imageBytes(JsonNode element, JsonNode context) throws IOException {
             String path = interpolate(element.path("path").asText(""), context).trim();
             byte[] bytes = null;
             if (!path.isBlank()) {
@@ -345,8 +366,14 @@ public final class DataPdf {
                 String fallback = element.path("fallbackResource").asText("");
                 if (!fallback.isBlank()) try (InputStream input = resource(fallback)) { bytes = input.readAllBytes(); }
             }
-            if (bytes == null) return;
-            PDImageXObject image = PDImageXObject.createFromByteArray(document, bytes, "data-pdf-image");
+            return bytes;
+        }
+
+        /**
+         * Desenha uma imagem usando o contrato histórico de tamanho máximo,
+         * alinhamento e avanço do cursor vertical.
+         */
+        private void drawFlowImage(JsonNode element, PDImageXObject image) throws IOException {
             float maxWidth = (float) element.path("maxWidth").asDouble(120);
             float maxHeight = (float) element.path("maxHeight").asDouble(60);
             float scale = Math.min(maxWidth / image.getWidth(), maxHeight / image.getHeight());
@@ -360,6 +387,27 @@ public final class DataPdf {
             };
             stream.drawImage(image, x, y - height, width, height);
             y -= height + (float) element.path("spacingAfter").asDouble(8);
+        }
+
+        /**
+         * Desenha uma imagem nas dimensões exatas declaradas em pontos PDF.
+         * Por exemplo, {@code x=40, y=60, width=100, height=80} ocupa o retângulo
+         * iniciado 40 pontos à direita e 60 pontos abaixo do topo da página.
+         */
+        private void drawAbsoluteImage(JsonNode position, PDImageXObject image) throws IOException {
+            float x = requiredPosition(position, "x");
+            float top = requiredPosition(position, "y");
+            float width = requiredPositivePosition(position, "width");
+            float height = requiredPositivePosition(position, "height");
+            float pageWidth = page.getMediaBox().getWidth();
+            float pageHeight = page.getMediaBox().getHeight();
+            if (x < 0 || top < 0 || x + width > pageWidth || top + height > pageHeight) {
+                throw new IllegalArgumentException("Posição absoluta de IMAGE fora da página");
+            }
+
+            // O editor mede y a partir do topo; o PDFBox mede a partir da base.
+            float pdfY = pageHeight - top - height;
+            stream.drawImage(image, x, pdfY, width, height);
         }
 
         private void drawLine(JsonNode element) throws IOException {

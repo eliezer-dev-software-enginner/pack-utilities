@@ -110,6 +110,9 @@ every page.
 
 `TEXT` may also declare `position: {x, y, width}` in PDF points measured from the
 top-left page corner. Positioned text is independent from the normal vertical flow.
+`IMAGE` supports the same absolute coordinate system with
+`position: {x, y, width, height}`; its dimensions are exact and it also remains
+independent from the vertical flow.
 
 The library ships DejaVu Sans regular and bold at:
 

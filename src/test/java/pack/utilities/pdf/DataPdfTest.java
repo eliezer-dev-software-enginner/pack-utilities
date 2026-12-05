@@ -7,6 +7,7 @@ import org.apache.pdfbox.text.TextPosition;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import javax.imageio.ImageIO;
 import java.io.ByteArrayInputStream;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
@@ -21,6 +22,56 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataPdfTest {
     @TempDir Path directory;
+
+    @Test
+    void rendersImageAtAbsoluteTopLeftPositionWithoutMovingFlowCursor() throws Exception {
+        BufferedImage source = new BufferedImage(20, 10, BufferedImage.TYPE_INT_RGB);
+        for (int y = 0; y < source.getHeight(); y++) {
+            for (int x = 0; x < source.getWidth(); x++) source.setRGB(x, y, 0xFF0000);
+        }
+        Path image = directory.resolve("source.png");
+        ImageIO.write(source, "png", image.toFile());
+        String jsonc = """
+                {
+                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
+                  "fonts": {
+                    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+                  },
+                  "body": [
+                    {"type": "IMAGE", "path": %s,
+                     "position": {"x": 150, "y": 200, "width": 80, "height": 40}},
+                    {"type": "TEXT", "value": "Fluxo", "fontSize": 12}
+                  ]
+                }
+                """.formatted(new com.fasterxml.jackson.databind.ObjectMapper()
+                        .writeValueAsString(image.toString()));
+        Path output = directory.resolve("absolute-image.pdf");
+
+        DataPdf.write(output, jsonc);
+
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            BufferedImage page = new PDFRenderer(document).renderImageWithDPI(0, 72);
+            int minX = page.getWidth(), minY = page.getHeight(), maxX = -1, maxY = -1;
+            for (int y = 0; y < page.getHeight(); y++) {
+                for (int x = 0; x < page.getWidth(); x++) {
+                    int rgb = page.getRGB(x, y);
+                    int red = rgb >> 16 & 0xff, green = rgb >> 8 & 0xff, blue = rgb & 0xff;
+                    if (red > 200 && green < 40 && blue < 40) {
+                        minX = Math.min(minX, x);
+                        minY = Math.min(minY, y);
+                        maxX = Math.max(maxX, x);
+                        maxY = Math.max(maxY, y);
+                    }
+                }
+            }
+            assertEquals(150, minX, 1);
+            assertEquals(200, minY, 1);
+            assertEquals(229, maxX, 1);
+            assertEquals(239, maxY, 1);
+            assertTrue(new PDFTextStripper().getText(document).contains("Fluxo"));
+        }
+    }
 
     @Test
     void rendersTextAtAbsoluteTopLeftPositionWithoutMovingFlowCursor() throws Exception {
