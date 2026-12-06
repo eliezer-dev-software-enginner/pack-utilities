@@ -666,9 +666,27 @@ public final class DataPdf {
             stream.setStrokingColor(color[0], color[1], color[2]);
         }
 
+        /**
+         * Converte cores CSS hexadecimais para RGB do PDF. As formas abreviadas
+         * {@code #RGB} e {@code #RGBA} repetem cada nibble; o canal alfa é
+         * ignorado porque o traço PDF usa apenas cor opaca.
+         *
+         * @param value cor textual recebida no JSONC
+         * @param red fallback do canal vermelho
+         * @param green fallback do canal verde
+         * @param blue fallback do canal azul
+         * @return canais RGB prontos para o PDFBox
+         */
         private static int[] color(String value, int red, int green, int blue) {
             String hex = Objects.toString(value, "").trim();
             if (hex.startsWith("#")) hex = hex.substring(1);
+            if (hex.matches("(?i)[0-9a-f]{3,4}")) {
+                return new int[]{Integer.parseInt(hex.substring(0, 1) + hex.substring(0, 1), 16),
+                        Integer.parseInt(hex.substring(1, 2) + hex.substring(1, 2), 16),
+                        Integer.parseInt(hex.substring(2, 3) + hex.substring(2, 3), 16)};
+            }
+            // #RRGGBBAA segue a mesma convenção CSS; o PDFBox recebe só RGB.
+            if (hex.matches("(?i)[0-9a-f]{8}")) hex = hex.substring(0, 6);
             if (hex.matches("(?i)[0-9a-f]{6}")) return new int[]{
                     Integer.parseInt(hex.substring(0, 2), 16),
                     Integer.parseInt(hex.substring(2, 4), 16),

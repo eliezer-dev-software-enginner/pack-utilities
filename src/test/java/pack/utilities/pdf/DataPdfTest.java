@@ -33,7 +33,7 @@ class DataPdfTest {
                     "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
                   },
                   "body": [
-                    {"type": "LINE", "width": 4, "color": "#FF0000",
+                    {"type": "LINE", "width": 4, "color": "#1F29",
                      "position": {"x": 150, "y": 200, "width": 80}}
                   ]
                 }
@@ -49,7 +49,7 @@ class DataPdfTest {
                 for (int x = 0; x < page.getWidth(); x++) {
                     int rgb = page.getRGB(x, y);
                     int red = rgb >> 16 & 0xff, green = rgb >> 8 & 0xff, blue = rgb & 0xff;
-                    if (red > 200 && green < 40 && blue < 40) {
+                    if (red < 40 && green > 200 && blue < 60) {
                         minX = Math.min(minX, x);
                         minY = Math.min(minY, y);
                         maxX = Math.max(maxX, x);

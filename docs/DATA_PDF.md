@@ -254,7 +254,7 @@ Renders interpolated text and wraps it to the writable page width.
 | `fontSize` | number | `10` | Font size in points. |
 | `bold` | boolean | `false` | Uses the configured bold font. |
 | `align` | string | `LEFT` | `LEFT`, `CENTER`, or `RIGHT`, case-insensitive. Unknown values use left alignment. |
-| `color` | string | `#000000` | Text color as `#RRGGBB`. Invalid values fall back to black. |
+| `color` | string | `#000000` | Text color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. Invalid values fall back to black. |
 | `spacingAfter` | number | `7` | Vertical space in points after the final rendered line. |
 
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
@@ -286,7 +286,7 @@ content and matches visual editors that position both elements independently.
 Text that exceeds the band width is truncated with an ellipsis by default. Set
 `fitMode` to `SHRINK` when the complete value is mandatory, such as a financial
 total; the renderer reduces the font size just enough to preserve the entire
-text. `color` and `backgroundColor` accept `#RRGGBB` values.
+text. `color` and `backgroundColor` accept `#RRGGBB`, `#RGB` and `#RGBA` values; alpha is ignored in PDF output.
 
 ### `IMAGE`
 
@@ -356,7 +356,7 @@ Draws a horizontal rule across the writable page width.
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `width` | number | `0.5` | Stroke width in points. |
-| `color` | string | `#000000` | Stroke color as `#RRGGBB`. |
+| `color` | string | `#000000` | Stroke color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. |
 | `spacingAfter` | number | `8` | Vertical space after the rule. |
 
 Visual editors may position a line independently from the vertical flow:
