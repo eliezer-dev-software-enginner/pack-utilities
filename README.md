@@ -22,7 +22,7 @@ Applications normally consume the independently tagged JitPack publications:
 ```kotlin
 repositories { mavenCentral(); maven { url = uri("https://jitpack.io") } }
 dependencies {
-    implementation("com.github.eliezer-dev-software-enginner:pack-utilities:0.0.0")
+    implementation("com.github.eliezer-dev-software-enginner.pack-utilities:pack-utilities:v1.0.1")
 }
 ```
 
@@ -70,7 +70,7 @@ Android libraries that need only the input masks can use the Java 17 artifact
 without bringing the PDF/Jackson dependencies into the application:
 
 ```kotlin
-implementation("com.github.eliezer-dev-software-enginner:pack-formatters:0.0.0")
+implementation("com.github.eliezer-dev-software-enginner.pack-utilities:pack-formatters:v1.0.1")
 ```
 
 With Maven Local, its coordinate remains
