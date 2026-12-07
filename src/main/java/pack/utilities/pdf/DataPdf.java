@@ -486,6 +486,10 @@ public final class DataPdf {
             JsonNode columns = element.path("columns");
             JsonNode rows = resolveNode(element.path("rowsPath").asText(), context);
             if (!columns.isArray() || columns.isEmpty() || !rows.isArray()) return;
+            if (element.path("position").isObject()) {
+                drawAbsoluteTable(element, context, columns, rows);
+                return;
+            }
             float rowHeight = (float) element.path("rowHeight").asDouble(22);
             float fontSize = (float) element.path("fontSize").asDouble(9);
             float headerFontSize = (float) element.path("headerFontSize").asDouble(fontSize);
@@ -502,6 +506,43 @@ public final class DataPdf {
                 drawTableRow(element, columns, row, widths, rowHeight, fontSize, padding, false, rowIndex++ % 2 == 1);
             }
             y -= (float) element.path("spacingAfter").asDouble(0);
+        }
+
+        /** Draws an editor-positioned table without moving the document's flow cursor. */
+        private void drawAbsoluteTable(JsonNode element, JsonNode context, JsonNode columns,
+                                       JsonNode rows) throws IOException {
+            JsonNode position = element.path("position");
+            float x = requiredPosition(position, "x");
+            float top = requiredPosition(position, "y");
+            float width = requiredPositivePosition(position, "width");
+            float rowHeight = (float) element.path("rowHeight").asDouble(22);
+            float fontSize = (float) element.path("fontSize").asDouble(9);
+            float headerFontSize = (float) element.path("headerFontSize").asDouble(fontSize);
+            float padding = (float) element.path("cellPadding").asDouble(4);
+            if (rowHeight <= 0 || fontSize <= 0 || headerFontSize <= 0 || padding < 0
+                    || x < 0 || top < 0 || x + width > pageSize.getWidth()
+                    || top + rowHeight * (rows.size() + 1) > pageSize.getHeight()) {
+                throw new IllegalArgumentException("Posição ou dimensões absolutas de TABLE fora da página");
+            }
+            float previousX = contentX;
+            float previousWidth = contentWidth;
+            float previousY = y;
+            try {
+                contentX = x;
+                contentWidth = width;
+                y = pageSize.getHeight() - top;
+                float[] widths = columnWidths(columns);
+                drawTableRow(element, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
+                int rowIndex = 0;
+                for (JsonNode row : rows) {
+                    drawTableRow(element, columns, row, widths, rowHeight, fontSize, padding,
+                            false, rowIndex++ % 2 == 1);
+                }
+            } finally {
+                contentX = previousX;
+                contentWidth = previousWidth;
+                y = previousY;
+            }
         }
 
         private void drawTableRow(JsonNode table, JsonNode columns, JsonNode row, float[] widths, float height,

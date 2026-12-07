@@ -413,6 +413,7 @@ Table properties:
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `rowsPath` | string | `""` | Path to an array, resolved against the current context and then the root. A non-array renders no table. |
+| `position` | object | none | Optional `{ "x": 40, "y": 90, "width": 515 }` in PDF points from the page's top-left. Draws the table at that location without moving the flow cursor; the complete table must fit on one page. |
 | `columns` | array | none | Column definitions. An absent or empty array renders no table. |
 | `rowHeight` | number | `22` | Fixed height for header and data rows. |
 | `fontSize` | number | `9` | Data-cell font size. |

@@ -24,6 +24,38 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void absoluteTableFollowsCanvasPositionAfterAbsoluteText() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"type":"TEXT","value":"Above","fontSize":11,
+                    "position":{"x":40,"y":40,"width":180}},
+                   {"type":"TABLE","rowsPath":"items",
+                    "position":{"x":40,"y":90,"width":515},
+                    "columns":[{"header":"Name","value":"${name}","weight":1}]}
+                 ]}
+                """;
+        Path output = directory.resolve("absolute-table.pdf");
+        DataPdf.write(output, jsonc, Map.of("items", List.of(Map.of("name", "Sample"))));
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition above = positions.stream().filter(p -> "A".equals(p.getUnicode())).findFirst().orElseThrow();
+            TextPosition header = positions.stream().filter(p -> "N".equals(p.getUnicode())).findFirst().orElseThrow();
+            assertEquals(40, above.getXDirAdj(), 1);
+            assertEquals(44, header.getXDirAdj(), 1);
+            assertTrue(header.getYDirAdj() > above.getYDirAdj() + 30);
+        }
+    }
+
+    @Test
     void rendersLineAtAbsoluteTopLeftPosition() throws Exception {
         String jsonc = """
                 {
