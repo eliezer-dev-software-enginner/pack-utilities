@@ -415,7 +415,7 @@ Table properties:
 | `rowsPath` | string | `""` | Path to an array, resolved against the current context and then the root. A non-array renders no table. |
 | `position` | object | none | Optional `{ "x": 40, "y": 90, "width": 515 }` in PDF points from the page's top-left. Draws the table at that location without moving the flow cursor; the complete table must fit on one page. |
 | `columns` | array | none | Column definitions. An absent or empty array renders no table. |
-| `rowHeight` | number | `22` | Fixed height for header and data rows. |
+| `rowHeight` | number | `22` | Header height and minimum data-row height. |
 | `fontSize` | number | `9` | Data-cell font size. |
 | `headerFontSize` | number | `fontSize` | Header font size. |
 | `cellPadding` | number | `4` | Horizontal cell padding. |
@@ -436,13 +436,14 @@ Column properties:
 | `value` | string | `""` | Cell text with expressions resolved against the row, then root data. |
 | `weight` | number | `1` | Relative share of the writable table width. |
 | `align` | string | `LEFT` | Cell alignment: `LEFT`, `CENTER`, or `RIGHT`. |
+| `wrap` | boolean | `false` | Wraps the complete cell text and grows its data row to fit. |
 
 Column widths are proportional. For weights `3` and `1`, the first column uses
 75% and the second uses 25% of the writable width.
 
-Headers use the bold font. Each row has a fixed height; cell text does not wrap
-and is truncated with `…` when it exceeds the available width. Newlines in cell
-values are converted to spaces.
+Headers use the bold font. By default, cell text is truncated with `…` when it
+exceeds the available width. Set `wrap: true` on a column to keep the complete
+text; that row grows as needed. Wrapped whitespace is normalized to spaces.
 
 When the next row would cross the bottom margin, `DataPdf` starts a new page,
 renders `pageHeader`, and repeats the table header before continuing the rows.

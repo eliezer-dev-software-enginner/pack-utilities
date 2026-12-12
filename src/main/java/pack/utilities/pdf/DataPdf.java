@@ -499,11 +499,12 @@ public final class DataPdf {
             drawTableRow(element, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
             int rowIndex = 0;
             for (JsonNode row : rows) {
-                if (y - rowHeight < margin) {
+                float actualHeight = tableRowHeight(columns, row, widths, rowHeight, fontSize, padding);
+                if (y - actualHeight < margin) {
                     newPage();
                     drawTableRow(element, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
                 }
-                drawTableRow(element, columns, row, widths, rowHeight, fontSize, padding, false, rowIndex++ % 2 == 1);
+                drawTableRow(element, columns, row, widths, actualHeight, fontSize, padding, false, rowIndex++ % 2 == 1);
             }
             y -= (float) element.path("spacingAfter").asDouble(0);
         }
@@ -519,9 +520,20 @@ public final class DataPdf {
             float fontSize = (float) element.path("fontSize").asDouble(9);
             float headerFontSize = (float) element.path("headerFontSize").asDouble(fontSize);
             float padding = (float) element.path("cellPadding").asDouble(4);
+            float[] widths;
+            float tableHeight = rowHeight;
+            float measurementWidth = contentWidth;
+            contentWidth = width;
+            try {
+                widths = columnWidths(columns);
+                for (JsonNode row : rows)
+                    tableHeight += tableRowHeight(columns, row, widths, rowHeight, fontSize, padding);
+            } finally {
+                contentWidth = measurementWidth;
+            }
             if (rowHeight <= 0 || fontSize <= 0 || headerFontSize <= 0 || padding < 0
                     || x < 0 || top < 0 || x + width > pageSize.getWidth()
-                    || top + rowHeight * (rows.size() + 1) > pageSize.getHeight()) {
+                    || top + tableHeight > pageSize.getHeight()) {
                 throw new IllegalArgumentException("Posição ou dimensões absolutas de TABLE fora da página");
             }
             float previousX = contentX;
@@ -531,11 +543,11 @@ public final class DataPdf {
                 contentX = x;
                 contentWidth = width;
                 y = pageSize.getHeight() - top;
-                float[] widths = columnWidths(columns);
                 drawTableRow(element, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
                 int rowIndex = 0;
                 for (JsonNode row : rows) {
-                    drawTableRow(element, columns, row, widths, rowHeight, fontSize, padding,
+                    float actualHeight = tableRowHeight(columns, row, widths, rowHeight, fontSize, padding);
+                    drawTableRow(element, columns, row, widths, actualHeight, fontSize, padding,
                             false, rowIndex++ % 2 == 1);
                 }
             } finally {
@@ -570,25 +582,46 @@ public final class DataPdf {
                         : column.path("value").asText("");
                 String value = interpolate(templateValue, row);
                 PDFont font = header ? bold : regular;
-                value = fit(value, font, fontSize, widths[index] - padding * 2);
-                float textWidth = width(value, font, fontSize);
+                List<String> lines = !header && column.path("wrap").asBoolean(false)
+                        ? wrap(value, font, fontSize, widths[index] - padding * 2)
+                        : List.of(fit(value, font, fontSize, widths[index] - padding * 2));
                 String align = column.path("align").asText("LEFT").toUpperCase(Locale.ROOT);
-                float textX = switch (align) {
-                    case "CENTER" -> x + (widths[index] - textWidth) / 2;
-                    case "RIGHT" -> x + widths[index] - padding - textWidth;
-                    default -> x + padding;
-                };
                 setNonStrokingColor(table, header ? "headerTextColor" : "textColor", 0, 0, 0);
-                stream.beginText();
-                stream.setFont(font, fontSize);
-                stream.newLineAtOffset(textX, bottom + (height - fontSize) / 2);
-                stream.showText(value);
-                stream.endText();
+                float lineHeight = fontSize + 3;
+                for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
+                    String line = lines.get(lineIndex);
+                    float textWidth = width(line, font, fontSize);
+                    float textX = switch (align) {
+                        case "CENTER" -> x + (widths[index] - textWidth) / 2;
+                        case "RIGHT" -> x + widths[index] - padding - textWidth;
+                        default -> x + padding;
+                    };
+                    stream.beginText();
+                    stream.setFont(font, fontSize);
+                    stream.newLineAtOffset(textX, bottom + (height - lines.size() * lineHeight) / 2
+                            + (lines.size() - lineIndex) * lineHeight - fontSize);
+                    stream.showText(line);
+                    stream.endText();
+                }
                 x += widths[index];
             }
             stream.setNonStrokingColor(0, 0, 0);
             stream.setStrokingColor(0, 0, 0);
             y = bottom;
+        }
+
+        /** Returns enough height for every opted-in wrapped cell, preserving the table's minimum row height. */
+        private float tableRowHeight(JsonNode columns, JsonNode row, float[] widths, float minimum,
+                                     float fontSize, float padding) throws IOException {
+            float height = minimum;
+            for (int index = 0; index < columns.size(); index++) {
+                JsonNode column = columns.get(index);
+                if (!column.path("wrap").asBoolean(false)) continue;
+                String value = interpolate(column.path("value").asText(""), row);
+                int lines = wrap(value, regular, fontSize, widths[index] - padding * 2).size();
+                height = Math.max(height, lines * (fontSize + 3) + padding * 2);
+            }
+            return height;
         }
 
         private float[] columnWidths(JsonNode columns) {

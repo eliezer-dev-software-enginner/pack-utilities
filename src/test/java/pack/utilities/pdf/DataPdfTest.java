@@ -24,6 +24,26 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void wrappedTableCellGrowsAndPreservesFullText() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[{"type":"TABLE","rowsPath":"items","rowHeight":22,
+                   "columns":[{"header":"Description","value":"${name}","weight":1,"wrap":true}]}]}
+                """;
+        String description = "Uma descrição longa que precisa ocupar várias linhas sem perder o final do conteúdo";
+        Path output = directory.resolve("wrapped-table.pdf");
+        DataPdf.write(output, jsonc, Map.of("items", List.of(Map.of("name", description), Map.of("name", "Seguinte"))));
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            String text = new PDFTextStripper().getText(document);
+            assertTrue(text.contains("final do conteúdo"));
+            assertTrue(text.contains("Seguinte"));
+            assertFalse(text.contains("…"));
+        }
+    }
+
+    @Test
     void absoluteTableFollowsCanvasPositionAfterAbsoluteText() throws Exception {
         String jsonc = """
                 {"page":{"size":"A4","margin":40},
