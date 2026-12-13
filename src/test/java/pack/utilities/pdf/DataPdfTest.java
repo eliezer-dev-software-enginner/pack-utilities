@@ -18,6 +18,7 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataPdfTest {
@@ -388,7 +389,7 @@ class DataPdfTest {
     }
 
     @Test
-    void rendersColumnsLegacyBandsAndBrandedTableStyles() throws Exception {
+    void rendersLinesTextAndBrandedTableStyles() throws Exception {
         String template = """
                 {
                   "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 36},
@@ -397,16 +398,11 @@ class DataPdfTest {
                     "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
                   },
                   "body": [
-                    {"type": "COLUMNS", "gap": 18, "minHeight": 38, "columns": [
-                      {"weight": 2, "body": [
-                        {"type": "TEXT", "value": "${company}", "fontSize": 16, "bold": true, "color": "#1F4E89"}
-                      ]},
-                      {"weight": 1, "body": [
-                        {"type": "TEXT", "value": "PEDIDO", "fontSize": 14, "bold": true, "align": "RIGHT", "color": "#1F4E89"},
-                        {"type": "TEXT", "value": "${date}", "fontSize": 8, "align": "RIGHT"}
-                      ]}
-                    ]},
-                    {"type": "BAND", "value": "ITENS DO PEDIDO", "backgroundColor": "#1F4E89", "color": "#FFFFFF"},
+                    {"type": "TEXT", "value": "${company}", "fontSize": 16, "bold": true, "color": "#1F4E89"},
+                    {"type": "TEXT", "value": "PEDIDO", "fontSize": 14, "bold": true, "align": "RIGHT", "color": "#1F4E89"},
+                    {"type": "TEXT", "value": "${date}", "fontSize": 8, "align": "RIGHT"},
+                    {"type": "LINE", "width": 22, "color": "#1F4E89", "spacingBefore": 12, "spacingAfter": 2},
+                    {"type": "TEXT", "value": "ITENS DO PEDIDO", "bold": true, "color": "#FFFFFF", "padding": 7},
                     {"type": "TABLE", "rowsPath": "items", "headerBackgroundColor": "#1F4E89",
                      "headerTextColor": "#FFFFFF", "borderColor": "#D4DCE8", "alternateRowColor": "#F4F7FB",
                      "columns": [
@@ -438,34 +434,26 @@ class DataPdfTest {
                                 int r = rgb >> 16 & 0xff, g = rgb >> 8 & 0xff, b = rgb & 0xff;
                                 return b > r + 25 && b > g + 10;
                             }).count()).sum();
-            assertTrue(bluePixels > 1_000, "As faixas e o cabeçalho devem preservar a identidade azul");
+            assertTrue(bluePixels > 1_000, "A linha e o cabeçalho devem preservar a identidade azul");
         }
     }
 
     @Test
-    void legacyShrinkBandPreservesCompleteValueInsteadOfEllipsis() throws Exception {
+    void removedLayoutTypesAreRejected() throws Exception {
         String template = """
                 {
-                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 220},
+                  "page": {"size": "A4", "orientation": "PORTRAIT", "margin": 40},
                   "fonts": {
                     "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
                     "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
                   },
-                  "body": [
-                    {"type": "BAND", "value": "TOTAL DO PEDIDO   ${total}",
-                     "fontSize": 12, "fitMode": "SHRINK"}
-                  ]
+                  "body": [{"type": "%s"}]
                 }
                 """;
-        Path output = directory.resolve("complete-total.pdf");
-
-        DataPdf.write(output, new ByteArrayInputStream(template.getBytes(StandardCharsets.UTF_8)),
-                Map.of("total", "R$ 173.252,31"));
-
-        try (PDDocument document = PDDocument.load(output.toFile())) {
-            String text = new PDFTextStripper().getText(document);
-            assertTrue(text.contains("TOTAL DO PEDIDO   R$ 173.252,31"));
-            assertFalse(text.contains("…"));
+        for (String type : List.of("BAND", "COLUMNS", "SPACER")) {
+            String jsonc = template.formatted(type);
+            assertThrows(IllegalArgumentException.class,
+                    () -> DataPdf.write(directory.resolve(type + ".pdf"), jsonc));
         }
     }
 }

@@ -243,9 +243,8 @@ other Jackson-compatible objects can be supplied.
 ## Element reference
 
 Every element requires `type`. Type names are case-insensitive. Supported types
-are `TEXT`, `IMAGE`, `LINE`, `SPACER`, `TABLE`, `COLUMNS`, `REPEAT`, and
-`IF`. An unknown or missing type throws `IllegalArgumentException`.
-`BAND` remains accepted only for compatibility with existing templates.
+are `TEXT`, `IMAGE`, `LINE`, `TABLE`, `REPEAT`, and `IF`. An unknown or missing
+type throws `IllegalArgumentException`.
 
 ### `TEXT`
 
@@ -270,56 +269,15 @@ Renders interpolated text and wraps it to the writable page width.
 | `align` | string | `LEFT` | `LEFT`, `CENTER`, or `RIGHT`, case-insensitive. Unknown values use left alignment. |
 | `color` | string | `#000000` | Text color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. Invalid values fall back to black. |
 | `padding` | number | `0` | Horizontal inset in points on both sides of flowing text; also limits wrapping. |
+| `spacingBefore` | number | `0` | Nonnegative vertical space before a flowing element. It is ignored for absolute positions. |
 | `spacingAfter` | number | `7` | Vertical space in points after the final rendered line. |
+
+The optional `spacingBefore` also applies to flowing images, lines, and tables.
+It is evaluated only when the element is rendered, so conditional blocks do not
+reserve space when their condition is false.
 
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
 normalized while wrapping. Explicit multiline text is not preserved.
-
-### `BAND` (deprecated)
-
-`BAND` is retained so existing templates keep rendering, but it should not be
-used in new templates. Compose `LINE` for the horizontal visual element and a
-separate `TEXT` when a label is required. This separates the rule from its
-content and matches visual editors that position both elements independently.
-For a filled section header, use a thick `LINE` and place a white `TEXT`
-over its stroke. Set `TEXT.padding` for the inset. Use `SPACER` and
-`spacingAfter` to position the text and preserve the vertical flow.
-
-```jsonc
-[
-  { "type": "SPACER", "height": 11 },
-  { "type": "LINE", "width": 22, "color": "#1F4E89", "spacingAfter": 2.5 },
-  { "type": "TEXT", "value": "ORDER ITEMS", "fontSize": 9,
-    "bold": true, "color": "#FFFFFF", "padding": 7,
-    "spacingAfter": 7.5 }
-]
-```
-
-The `LINE` stroke is centered on the flow cursor. The preceding spacer places
-its upper edge at the desired section start; `spacingAfter` on the line moves
-the text baseline into the stroke. These are independent elements, so keep
-them together when editing a template.
-
-```jsonc
-{
-  "type": "BAND",
-  "value": "ORDER ITEMS",
-  "height": 24,
-  "backgroundColor": "#1F4E89",
-  "color": "#FFFFFF",
-  "fontSize": 10,
-  "bold": true,
-  "align": "LEFT",
-  "fitMode": "ELLIPSIS",
-  "padding": 7,
-  "spacingAfter": 8
-}
-```
-
-Text that exceeds the band width is truncated with an ellipsis by default. Set
-`fitMode` to `SHRINK` when the complete value is mandatory, such as a financial
-total; the renderer reduces the font size just enough to preserve the entire
-text. `color` and `backgroundColor` accept `#RRGGBB`, `#RGB` and `#RGBA` values; alpha is ignored in PDF output.
 
 ### `IMAGE`
 
@@ -409,18 +367,6 @@ from the page's top-left corner. The complete stroke must remain inside the page
 an absolute line does not move the normal flow cursor and ignores
 `spacingAfter`.
 
-### `SPACER`
-
-Consumes vertical space.
-
-```jsonc
-{ "type": "SPACER", "height": 16 }
-```
-
-| Property | Type | Default | Behavior |
-| --- | --- | --- | --- |
-| `height` | number | `12` | Vertical space in points. |
-
 ### `TABLE`
 
 Renders a fixed-height header row followed by zero or more data rows.
@@ -480,35 +426,6 @@ text; that row grows as needed. Wrapped whitespace is normalized to spaces.
 
 When the next row would cross the bottom margin, `DataPdf` starts a new page,
 renders `pageHeader`, and repeats the table header before continuing the rows.
-
-### `COLUMNS`
-
-Renders independent vertical bodies side by side, then continues below the
-lowest column. This is intended for compact headers, customer summaries and
-commercial-condition blocks.
-
-```jsonc
-{
-  "type": "COLUMNS",
-  "gap": 16,
-  "minHeight": 48,
-  "spacingAfter": 10,
-  "columns": [
-    { "weight": 2, "body": [
-      { "type": "TEXT", "value": "${customer.name}", "bold": true }
-    ]},
-    { "weight": 1, "body": [
-      { "type": "TEXT", "value": "${date}", "align": "RIGHT" }
-    ]}
-  ]
-}
-```
-
-`weight` controls the relative width and `gap` is measured in points.
-`minHeight` reserves enough vertical space before the block starts. A `COLUMNS`
-block cannot cross a page boundary; keep its content compact and choose a
-`minHeight` that covers the tallest column. Nested tables that require pagination
-should remain outside columns.
 
 ### `REPEAT`
 
@@ -573,11 +490,11 @@ element would cross the bottom margin.
 
 - `TEXT` estimates the complete wrapped block before rendering it.
 - `IMAGE` estimates the scaled image height.
-- `SPACER` and `LINE` check their required height.
+- `spacingBefore` and `LINE` check their required height.
 - `TABLE` paginates between rows and repeats its header.
 - `pageHeader` is rendered on every page before body content resumes.
 
-A single text block, image, spacer, or table row taller than the writable page
+A single text block, image, or table row taller than the writable page
 height is not split internally. Keep individual elements within the page area.
 
 ## Resource and output behavior
@@ -676,14 +593,12 @@ Extend `DataPdf` and its tests before publishing templates that depend on them.
         }
       ]
     },
-    { "type": "SPACER", "height": 6 },
-    { "type": "TEXT", "value": "Total: ${total}", "fontSize": 16, "bold": true, "align": "RIGHT" },
+    { "type": "TEXT", "value": "Total: ${total}", "fontSize": 16, "bold": true, "align": "RIGHT", "spacingBefore": 6 },
     {
       "type": "IF",
       "path": "showNotes",
       "body": [
-        { "type": "SPACER", "height": 8 },
-        { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingAfter": 3 },
+        { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingBefore": 8, "spacingAfter": 3 },
         { "type": "TEXT", "value": "${notes}", "fontSize": 9 }
       ]
     },

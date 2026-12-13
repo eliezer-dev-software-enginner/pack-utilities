@@ -112,7 +112,6 @@ public final class DataPdf {
         private float contentX;
         private float contentWidth;
         private boolean drawingPageHeader;
-        private boolean drawingColumns;
 
         private Renderer(PDDocument document, JsonNode template, JsonNode root, PDFont regular, PDFont bold) {
             this.document = document;
@@ -139,14 +138,18 @@ public final class DataPdf {
             if (!elements.isArray()) return;
             for (JsonNode element : elements) {
                 String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
+                if (!element.path("position").isObject() && !"IF".equals(type)
+                        && !"REPEAT".equals(type) && element.has("spacingBefore")) {
+                    float spacing = (float) element.path("spacingBefore").asDouble();
+                    if (!Float.isFinite(spacing) || spacing < 0)
+                        throw new IllegalArgumentException("spacingBefore deve ser não negativo e finito");
+                    space(spacing);
+                }
                 switch (type) {
                     case "TEXT" -> drawText(element, context);
-                    case "BAND" -> drawBand(element, context);
                     case "IMAGE" -> drawImage(element, context);
                     case "LINE" -> drawLine(element);
-                    case "SPACER" -> space((float) element.path("height").asDouble(12));
                     case "TABLE" -> drawTable(element, context);
-                    case "COLUMNS" -> drawColumns(element, context);
                     case "REPEAT" -> repeat(element, context);
                     case "IF" -> conditional(element, context);
                     default -> throw new IllegalArgumentException("Elemento PDF desconhecido: " + type);
@@ -263,86 +266,6 @@ public final class DataPdf {
             float value = requiredPosition(position, field);
             if (value <= 0) throw new IllegalArgumentException("position." + field + " deve ser positivo");
             return value;
-        }
-
-        /**
-         * Renderiza o tipo JSONC legado {@code BAND}. Novos templates devem compor
-         * {@code LINE} e, quando necessário, {@code TEXT}; o comportamento antigo é
-         * mantido para que documentos existentes continuem reproduzíveis.
-         *
-         * @deprecated use elementos {@code LINE} e {@code TEXT} no template
-         */
-        @Deprecated(since = "1.0.0", forRemoval = false)
-        private void drawBand(JsonNode element, JsonNode context) throws IOException {
-            float height = (float) element.path("height").asDouble(24);
-            float spacing = (float) element.path("spacingAfter").asDouble(7);
-            float padding = (float) element.path("padding").asDouble(7);
-            float size = (float) element.path("fontSize").asDouble(10);
-            ensure(height + spacing);
-            setNonStrokingColor(element, "backgroundColor", 31, 78, 137);
-            stream.addRect(contentX, y - height, writableWidth(), height);
-            stream.fill();
-            String value = interpolate(element.path("value").asText(""), context)
-                    .replaceAll("[\\r\\n]+", " ");
-            PDFont font = element.path("bold").asBoolean(true) ? bold : regular;
-            float availableWidth = Math.max(1, writableWidth() - padding * 2);
-            if ("SHRINK".equalsIgnoreCase(element.path("fitMode").asText())) {
-                size = shrinkToFit(value, font, size, availableWidth);
-            } else {
-                value = fit(value, font, size, availableWidth);
-            }
-            float textWidth = width(value, font, size);
-            float x = switch (element.path("align").asText("LEFT").toUpperCase(Locale.ROOT)) {
-                case "CENTER" -> contentX + (writableWidth() - textWidth) / 2;
-                case "RIGHT" -> contentX + writableWidth() - padding - textWidth;
-                default -> contentX + padding;
-            };
-            setNonStrokingColor(element, "color", 255, 255, 255);
-            stream.beginText();
-            stream.setFont(font, size);
-            stream.newLineAtOffset(x, y - (height + size) / 2 + 2);
-            stream.showText(value);
-            stream.endText();
-            stream.setNonStrokingColor(0, 0, 0);
-            y -= height + spacing;
-        }
-
-        private void drawColumns(JsonNode element, JsonNode context) throws IOException {
-            JsonNode columns = element.path("columns");
-            if (!columns.isArray() || columns.isEmpty()) return;
-            float gap = (float) element.path("gap").asDouble(12);
-            float spacing = (float) element.path("spacingAfter").asDouble(0);
-            float minHeight = (float) element.path("minHeight").asDouble(0);
-            ensure(minHeight + spacing);
-            float totalWeight = 0;
-            for (JsonNode column : columns) totalWeight += column.path("weight").asDouble(1);
-            float available = writableWidth() - gap * (columns.size() - 1);
-            float originalX = contentX;
-            float originalWidth = contentWidth;
-            float startY = y;
-            float lowestY = startY;
-            PDPage originalPage = page;
-            boolean previousColumns = drawingColumns;
-            drawingColumns = true;
-            try {
-                float x = originalX;
-                for (JsonNode column : columns) {
-                    float width = available * (float) (column.path("weight").asDouble(1) / totalWeight);
-                    contentX = x;
-                    contentWidth = width;
-                    y = startY;
-                    renderElements(column.path("body"), context);
-                    if (page != originalPage)
-                        throw new IllegalStateException("COLUMNS não pode atravessar páginas; aumente minHeight ou reduza o conteúdo");
-                    lowestY = Math.min(lowestY, y);
-                    x += width + gap;
-                }
-            } finally {
-                contentX = originalX;
-                contentWidth = originalWidth;
-                drawingColumns = previousColumns;
-            }
-            y = lowestY - spacing;
         }
 
         /**
@@ -643,8 +566,6 @@ public final class DataPdf {
         }
 
         private void ensure(double height) throws IOException {
-            if (drawingColumns && y - height < margin)
-                throw new IllegalStateException("Conteúdo de COLUMNS excede a página");
             if (!drawingPageHeader && y - height < margin) newPage();
         }
 
@@ -715,12 +636,6 @@ public final class DataPdf {
                 clean = clean.substring(0, clean.length() - 1);
             }
             return clean + suffix;
-        }
-
-        private float shrinkToFit(String value, PDFont font, float size, float available) throws IOException {
-            float currentWidth = width(Objects.toString(value, ""), font, size);
-            if (currentWidth <= available || currentWidth == 0) return size;
-            return Math.max(0.1f, size * available / currentWidth);
         }
 
         private float width(String value, PDFont font, float size) throws IOException {
