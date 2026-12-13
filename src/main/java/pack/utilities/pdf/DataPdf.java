@@ -177,16 +177,19 @@ public final class DataPdf {
             }
             float size = (float) element.path("fontSize").asDouble(10);
             float spacing = (float) element.path("spacingAfter").asDouble(7);
+            float padding = (float) element.path("padding").asDouble(0);
+            if (!Float.isFinite(padding) || padding < 0) throw new IllegalArgumentException("TEXT.padding deve ser não negativo");
             PDFont font = element.path("bold").asBoolean() ? bold : regular;
             String value = interpolate(element.path("value").asText(""), context).replaceAll("[\\r\\n]+", " ");
-            List<String> lines = wrap(value, font, size, writableWidth());
+            float availableWidth = Math.max(1, writableWidth() - 2 * padding);
+            List<String> lines = wrap(value, font, size, availableWidth);
             ensure(lines.size() * (size + 3) + spacing);
             for (String line : lines) {
                 float width = width(line, font, size);
                 float x = switch (element.path("align").asText("LEFT").toUpperCase(Locale.ROOT)) {
-                    case "CENTER" -> contentX + Math.max(0, (writableWidth() - width) / 2);
-                    case "RIGHT" -> contentX + Math.max(0, writableWidth() - width);
-                    default -> contentX;
+                    case "CENTER" -> contentX + padding + Math.max(0, (availableWidth - width) / 2);
+                    case "RIGHT" -> contentX + padding + Math.max(0, availableWidth - width);
+                    default -> contentX + padding;
                 };
                 setNonStrokingColor(element, "color", 0, 0, 0);
                 stream.beginText();

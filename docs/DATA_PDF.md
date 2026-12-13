@@ -269,6 +269,7 @@ Renders interpolated text and wraps it to the writable page width.
 | `bold` | boolean | `false` | Uses the configured bold font. |
 | `align` | string | `LEFT` | `LEFT`, `CENTER`, or `RIGHT`, case-insensitive. Unknown values use left alignment. |
 | `color` | string | `#000000` | Text color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. Invalid values fall back to black. |
+| `padding` | number | `0` | Horizontal inset in points on both sides of flowing text; also limits wrapping. |
 | `spacingAfter` | number | `7` | Vertical space in points after the final rendered line. |
 
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
@@ -280,6 +281,24 @@ normalized while wrapping. Explicit multiline text is not preserved.
 used in new templates. Compose `LINE` for the horizontal visual element and a
 separate `TEXT` when a label is required. This separates the rule from its
 content and matches visual editors that position both elements independently.
+For a filled section header, use a thick `LINE` and place a white `TEXT`
+over its stroke. Set `TEXT.padding` for the inset. Use `SPACER` and
+`spacingAfter` to position the text and preserve the vertical flow.
+
+```jsonc
+[
+  { "type": "SPACER", "height": 11 },
+  { "type": "LINE", "width": 22, "color": "#1F4E89", "spacingAfter": 2.5 },
+  { "type": "TEXT", "value": "ORDER ITEMS", "fontSize": 9,
+    "bold": true, "color": "#FFFFFF", "padding": 7,
+    "spacingAfter": 7.5 }
+]
+```
+
+The `LINE` stroke is centered on the flow cursor. The preceding spacer places
+its upper edge at the desired section start; `spacingAfter` on the line moves
+the text baseline into the stroke. These are independent elements, so keep
+them together when editing a template.
 
 ```jsonc
 {

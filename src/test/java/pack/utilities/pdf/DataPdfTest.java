@@ -24,6 +24,34 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void flowingTextPaddingInsetsBothAlignments() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"type":"TEXT","value":"LEFT MARK","padding":12,"spacingAfter":10},
+                   {"type":"TEXT","value":"RIGHT MARK","padding":12,"align":"RIGHT"}
+                 ]}
+                """;
+        Path output = directory.resolve("padded-text.pdf");
+        DataPdf.write(output, jsonc);
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition left = positions.stream().filter(p -> "L".equals(p.getUnicode())).findFirst().orElseThrow();
+            TextPosition right = positions.stream().filter(p -> "K".equals(p.getUnicode())).reduce((a, b) -> b).orElseThrow();
+            assertEquals(52, left.getXDirAdj(), 1);
+            assertEquals(543, right.getXDirAdj() + right.getWidthDirAdj(), 1);
+        }
+    }
+
+    @Test
     void wrappedTableCellGrowsAndPreservesFullText() throws Exception {
         String jsonc = """
                 {"page":{"size":"A4","margin":40},
