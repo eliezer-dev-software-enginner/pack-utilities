@@ -9,6 +9,20 @@ The renderer is intentionally data-driven. Application code maps its domain to
 plain objects, records, maps, and lists; the template controls pages, fonts,
 text, images, rules, conditional sections, repeated sections, and tables.
 
+## Flow templates and visual editors
+
+`DataPdf` supports both flowing elements and elements with absolute `position`.
+They have different pagination rules. A flowing `TABLE` can continue on later
+pages and repeat the `pageHeader`; an absolute `TABLE` must fit on one page.
+Converting a flowing order template to absolute coordinates can therefore
+change the document, even when the first page looks similar. An editor must
+preserve unsupported flow constructs rather than discard them on save.
+
+For an editor that gives each element one visibility condition, calculate a
+single boolean in the caller's data map. For example, `podeExibirPix` can mean
+that bank details are enabled, bank text is present, and the PIX key is present.
+Then use one `IF` with `"path": "podeExibirPix"` around that element.
+
 ```java
 import pack.utilities.pdf.DataPdf;
 
