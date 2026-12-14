@@ -208,8 +208,9 @@ without `position` preserve the existing top-to-bottom flow behavior.
 
 ### Relative anchors (first phase)
 
-Positioned `TEXT` and `TABLE` elements can have a stable `id` and use `left` and
-`top` anchors in place of `x` and `y`:
+Positioned `TEXT` and `TABLE` elements can have a stable `id` and use one
+horizontal anchor (`left` or `right`) and one vertical anchor (`top` or
+`bottom`) in place of `x` and `y`:
 
 ```jsonc
 {
@@ -227,7 +228,10 @@ Positioned `TEXT` and `TABLE` elements can have a stable `id` and use `left` and
 
 Offsets are PDF points. The target can be `page` or an earlier positioned
 `TEXT`/`TABLE` ID. Horizontal anchors accept `left` or `right`; vertical anchors
-accept `top` or `bottom`. Table height uses the actual rows and wrapped cell text,
+accept `top` or `bottom`. A `right` anchor positions the element's right edge;
+a `bottom` anchor positions its base after measuring its rendered height. For
+example, `"right":{"to":"page","edge":"right","offset":-40}` places the
+element's right edge 40 pt inside the page. Table height uses the actual rows and wrapped cell text,
 so a dependent element moves when data changes. Missing or later targets fail
 generation. This phase supports anchors within one page only: a positioned table
 that exceeds the page still fails, and linked elements do not yet paginate.

@@ -116,7 +116,7 @@ independent from the vertical flow. `preserveRatio` defaults to `true` and fits
 the source image inside that rectangle without distortion.
 `LINE` may use `position: {x, y, width}` for an absolute segment; the position
 width is its length, while the element-level `width` is its stroke thickness.
-Positioned `TEXT` and `TABLE` can also use relative `left` and `top` anchors
+Positioned `TEXT` and `TABLE` can also use relative `left`/`right` and `top`/`bottom` anchors
 to a page edge or an earlier element ID. See the template reference for the
 schema and current one-page limit.
 

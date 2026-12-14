@@ -25,6 +25,35 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void rightAndBottomAnchorsPositionOwnEdges() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[{"type":"TEXT","value":"Corner","fontSize":10,
+                   "position":{"right":{"to":"page","edge":"right","offset":-40},
+                               "bottom":{"to":"page","edge":"bottom","offset":-40},
+                               "width":100}}]}
+                """;
+        Path output = directory.resolve("right-bottom.pdf");
+        DataPdf.write(output, jsonc);
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition corner = positions.stream().filter(p -> "C".equals(p.getUnicode())).findFirst().orElseThrow();
+            float top = corner.getYDirAdj()
+                    - corner.getFont().getFontDescriptor().getAscent() / 1000f * corner.getFontSizeInPt();
+            assertEquals(document.getPage(0).getMediaBox().getWidth() - 140, corner.getXDirAdj(), 1);
+            assertEquals(document.getPage(0).getMediaBox().getHeight() - 53, top, 1);
+        }
+    }
+
+    @Test
     void textAnchoredBelowTableMovesWithVariableRows() throws Exception {
         String jsonc = """
                 {"page":{"size":"A4","margin":40},

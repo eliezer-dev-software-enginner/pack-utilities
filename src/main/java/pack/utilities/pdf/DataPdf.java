@@ -143,8 +143,9 @@ public final class DataPdf {
         private void renderElements(JsonNode elements, JsonNode context) throws IOException {
             if (!elements.isArray()) return;
             for (JsonNode element : elements) {
-                boolean anchored = element.path("position").has("left") || element.path("position").has("top");
-                element = resolveAnchors(element);
+                boolean anchored = element.path("position").has("left") || element.path("position").has("right")
+                        || element.path("position").has("top") || element.path("position").has("bottom");
+                element = resolveAnchors(element, context);
                 String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
                 if (anchored && !"TEXT".equals(type) && !"TABLE".equals(type))
                     throw new IllegalArgumentException("Âncoras de " + type + " ainda não são suportadas");
@@ -180,18 +181,52 @@ public final class DataPdf {
             }
         }
 
-        private JsonNode resolveAnchors(JsonNode element) {
+        private JsonNode resolveAnchors(JsonNode element, JsonNode context) throws IOException {
             JsonNode position = element.path("position");
-            if (!position.isObject() || (!position.has("left") && !position.has("top"))) return element;
-            if (!position.has("left") || !position.has("top"))
-                throw new IllegalArgumentException("Posição relativa exige left e top");
-            float x = anchor(position.path("left"), true);
-            float top = anchor(position.path("top"), false);
+            if (!position.isObject() || (!position.has("left") && !position.has("right")
+                    && !position.has("top") && !position.has("bottom"))) return element;
+            if (position.has("left") == position.has("right") || position.has("top") == position.has("bottom"))
+                throw new IllegalArgumentException("Posição relativa exige uma borda horizontal e uma vertical");
+            float width = requiredPositivePosition(position, "width");
+            float x = position.has("left") ? anchor(position.path("left"), true)
+                    : anchor(position.path("right"), true) - width;
+            float height = position.has("bottom") ? measureHeight(element, context, width) : 0;
+            float top = position.has("top") ? anchor(position.path("top"), false)
+                    : anchor(position.path("bottom"), false) - height;
             ObjectNode resolved = ((ObjectNode) element).deepCopy();
             ObjectNode resolvedPosition = (ObjectNode) resolved.path("position");
             resolvedPosition.put("x", x);
             resolvedPosition.put("y", top);
             return resolved;
+        }
+
+        private float measureHeight(JsonNode element, JsonNode context, float width) throws IOException {
+            String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
+            if ("TEXT".equals(type)) {
+                float size = (float) element.path("fontSize").asDouble(10);
+                float lineHeight = (float) element.path("lineHeight").asDouble(size + 3);
+                PDFont font = element.path("bold").asBoolean() ? bold : regular;
+                String value = interpolate(element.path("value").asText(""), context).replaceAll("[\\r\\n]+", " ");
+                return wrap(value, font, size, width).size() * lineHeight;
+            }
+            if ("TABLE".equals(type)) {
+                JsonNode columns = element.path("columns");
+                JsonNode rows = resolveNode(element.path("rowsPath").asText(), context);
+                if (!columns.isArray() || columns.isEmpty() || !rows.isArray()) return 0;
+                float rowHeight = (float) element.path("rowHeight").asDouble(22);
+                float fontSize = (float) element.path("fontSize").asDouble(9);
+                float padding = (float) element.path("cellPadding").asDouble(4);
+                float previousWidth = contentWidth;
+                contentWidth = width;
+                try {
+                    float[] widths = columnWidths(columns);
+                    float height = rowHeight;
+                    for (JsonNode row : rows)
+                        height += tableRowHeight(columns, row, widths, rowHeight, fontSize, padding);
+                    return height;
+                } finally { contentWidth = previousWidth; }
+            }
+            throw new IllegalArgumentException("Âncora inferior de " + type + " ainda não é suportada");
         }
 
         private float anchor(JsonNode anchor, boolean horizontal) {
