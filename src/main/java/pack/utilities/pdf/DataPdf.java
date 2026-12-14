@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.json.JsonReadFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -19,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -112,6 +114,10 @@ public final class DataPdf {
         private float contentX;
         private float contentWidth;
         private boolean drawingPageHeader;
+        private final Map<String, ElementBounds> elementBounds = new HashMap<>();
+        private float renderedHeight;
+
+        private record ElementBounds(float x, float top, float width, float height) { }
 
         private Renderer(PDDocument document, JsonNode template, JsonNode root, PDFont regular, PDFont bold) {
             this.document = document;
@@ -137,7 +143,11 @@ public final class DataPdf {
         private void renderElements(JsonNode elements, JsonNode context) throws IOException {
             if (!elements.isArray()) return;
             for (JsonNode element : elements) {
+                boolean anchored = element.path("position").has("left") || element.path("position").has("top");
+                element = resolveAnchors(element);
                 String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
+                if (anchored && !"TEXT".equals(type) && !"TABLE".equals(type))
+                    throw new IllegalArgumentException("Âncoras de " + type + " ainda não são suportadas");
                 if (!element.path("position").isObject() && !"IF".equals(type)
                         && !"REPEAT".equals(type) && element.has("spacingBefore")) {
                     float spacing = (float) element.path("spacingBefore").asDouble();
@@ -145,6 +155,7 @@ public final class DataPdf {
                         throw new IllegalArgumentException("spacingBefore deve ser não negativo e finito");
                     space(spacing);
                 }
+                renderedHeight = 0;
                 switch (type) {
                     case "TEXT" -> drawText(element, context);
                     case "IMAGE" -> drawImage(element, context);
@@ -154,7 +165,66 @@ public final class DataPdf {
                     case "IF" -> conditional(element, context);
                     default -> throw new IllegalArgumentException("Elemento PDF desconhecido: " + type);
                 }
+                String id = element.path("id").asText("");
+                if (!id.isBlank() && element.path("position").isObject()
+                        && ("TEXT".equals(type) || "TABLE".equals(type))) {
+                    if ("TABLE".equals(type) && renderedHeight == 0) continue;
+                    if (elementBounds.containsKey(id))
+                        throw new IllegalArgumentException("ID de elemento PDF duplicado: " + id);
+                    JsonNode position = element.path("position");
+                    float x = requiredPosition(position, "x");
+                    float width = position.has("width") ? requiredPositivePosition(position, "width")
+                            : pageSize.getWidth() - x;
+                    elementBounds.put(id, new ElementBounds(x, requiredPosition(position, "y"), width, renderedHeight));
+                }
             }
+        }
+
+        private JsonNode resolveAnchors(JsonNode element) {
+            JsonNode position = element.path("position");
+            if (!position.isObject() || (!position.has("left") && !position.has("top"))) return element;
+            if (!position.has("left") || !position.has("top"))
+                throw new IllegalArgumentException("Posição relativa exige left e top");
+            float x = anchor(position.path("left"), true);
+            float top = anchor(position.path("top"), false);
+            ObjectNode resolved = ((ObjectNode) element).deepCopy();
+            ObjectNode resolvedPosition = (ObjectNode) resolved.path("position");
+            resolvedPosition.put("x", x);
+            resolvedPosition.put("y", top);
+            return resolved;
+        }
+
+        private float anchor(JsonNode anchor, boolean horizontal) {
+            if (!anchor.isObject()) throw new IllegalArgumentException("Âncora deve ser um objeto");
+            String target = anchor.path("to").asText("");
+            String edge = anchor.path("edge").asText("");
+            JsonNode offsetNode = anchor.path("offset");
+            if (!offsetNode.isNumber() || !Double.isFinite(offsetNode.asDouble()))
+                throw new IllegalArgumentException("Âncora exige offset finito");
+            float base;
+            if ("page".equals(target)) {
+                base = switch (edge) {
+                    case "left", "top" -> 0;
+                    case "right" -> horizontal ? pageSize.getWidth() : invalidAnchor(edge);
+                    case "bottom" -> horizontal ? invalidAnchor(edge) : pageSize.getHeight();
+                    default -> invalidAnchor(edge);
+                };
+            } else {
+                ElementBounds bounds = elementBounds.get(target);
+                if (bounds == null) throw new IllegalArgumentException("Âncora ausente ou posterior: " + target);
+                base = switch (edge) {
+                    case "left" -> horizontal ? bounds.x() : invalidAnchor(edge);
+                    case "right" -> horizontal ? bounds.x() + bounds.width() : invalidAnchor(edge);
+                    case "top" -> horizontal ? invalidAnchor(edge) : bounds.top();
+                    case "bottom" -> horizontal ? invalidAnchor(edge) : bounds.top() + bounds.height();
+                    default -> invalidAnchor(edge);
+                };
+            }
+            return base + (float) offsetNode.asDouble();
+        }
+
+        private static float invalidAnchor(String edge) {
+            throw new IllegalArgumentException("Borda de âncora inválida: " + edge);
         }
 
         private void repeat(JsonNode element, JsonNode context) throws IOException {
@@ -226,6 +296,7 @@ public final class DataPdf {
             PDFont font = element.path("bold").asBoolean() ? bold : regular;
             String value = interpolate(element.path("value").asText(""), context).replaceAll("[\\r\\n]+", " ");
             List<String> lines = wrap(value, font, size, availableWidth);
+            renderedHeight = lines.size() * lineHeight;
             // PDFBox positions text by its baseline from the bottom-left, so convert the
             // editor's top edge using the embedded font ascent.
             float ascent = font.getFontDescriptor().getAscent() / 1000f * size;
@@ -462,6 +533,7 @@ public final class DataPdf {
                     || top + tableHeight > pageSize.getHeight()) {
                 throw new IllegalArgumentException("Posição ou dimensões absolutas de TABLE fora da página");
             }
+            renderedHeight = tableHeight;
             float previousX = contentX;
             float previousWidth = contentWidth;
             float previousY = y;

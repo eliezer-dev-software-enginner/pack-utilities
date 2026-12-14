@@ -206,6 +206,32 @@ the remaining page width; when present it must be positive. Positioned text does
 not move the normal flow cursor and does not trigger automatic pagination. Elements
 without `position` preserve the existing top-to-bottom flow behavior.
 
+### Relative anchors (first phase)
+
+Positioned `TEXT` and `TABLE` elements can have a stable `id` and use `left` and
+`top` anchors in place of `x` and `y`:
+
+```jsonc
+{
+  "body": [
+    {"id":"items", "type":"TABLE", "rowsPath":"items",
+     "position":{"left":{"to":"page","edge":"left","offset":40},
+                 "top":{"to":"page","edge":"top","offset":90},"width":300},
+     "columns":[{"header":"Name","value":"${name}"}]},
+    {"type":"TEXT", "value":"After the table",
+     "position":{"left":{"to":"items","edge":"left","offset":0},
+                 "top":{"to":"items","edge":"bottom","offset":10},"width":180}}
+  ]
+}
+```
+
+Offsets are PDF points. The target can be `page` or an earlier positioned
+`TEXT`/`TABLE` ID. Horizontal anchors accept `left` or `right`; vertical anchors
+accept `top` or `bottom`. Table height uses the actual rows and wrapped cell text,
+so a dependent element moves when data changes. Missing or later targets fail
+generation. This phase supports anchors within one page only: a positioned table
+that exceeds the page still fails, and linked elements do not yet paginate.
+
 ## Data paths and expressions
 
 An expression has the form `${path.to.value}`:

@@ -25,6 +25,46 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void textAnchoredBelowTableMovesWithVariableRows() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"id":"items-table","type":"TABLE","rowsPath":"items","rowHeight":22,
+                    "position":{"left":{"to":"page","edge":"left","offset":40},
+                                "top":{"to":"page","edge":"top","offset":90},"width":300},
+                    "columns":[{"header":"Name","value":"${name}","weight":1}]},
+                   {"type":"TEXT","value":"Below","fontSize":10,
+                    "position":{"left":{"to":"items-table","edge":"left","offset":0},
+                                "top":{"to":"items-table","edge":"bottom","offset":10},"width":180}}
+                 ]}
+                """;
+        float oneRow = anchoredTextTop(jsonc, 1);
+        float threeRows = anchoredTextTop(jsonc, 3);
+        assertEquals(44, threeRows - oneRow, 1);
+    }
+
+    private float anchoredTextTop(String jsonc, int count) throws Exception {
+        List<Map<String, String>> rows = new ArrayList<>();
+        for (int index = 0; index < count; index++) rows.add(Map.of("name", "Row" + index));
+        Path output = directory.resolve("anchored-" + count + ".pdf");
+        DataPdf.write(output, jsonc, Map.of("items", rows));
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition below = positions.stream().filter(p -> "B".equals(p.getUnicode())).findFirst().orElseThrow();
+            assertEquals(40, below.getXDirAdj(), 1);
+            return below.getYDirAdj() - below.getFont().getFontDescriptor().getAscent() / 1000f * below.getFontSizeInPt();
+        }
+    }
+
+    @Test
     void flowingTextPaddingInsetsBothAlignments() throws Exception {
         String jsonc = """
                 {"page":{"size":"A4","margin":40},
