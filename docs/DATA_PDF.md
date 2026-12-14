@@ -208,7 +208,7 @@ without `position` preserve the existing top-to-bottom flow behavior.
 
 ### Relative anchors (first phase)
 
-Positioned `TEXT` and `TABLE` elements can have a stable `id` and use one
+Positioned `TEXT`, `IMAGE`, `LINE`, and `TABLE` elements can have a stable `id` and use one
 horizontal anchor (`left` or `right`) and one vertical anchor (`top` or
 `bottom`) in place of `x` and `y`:
 
@@ -227,13 +227,18 @@ horizontal anchor (`left` or `right`) and one vertical anchor (`top` or
 ```
 
 Offsets are PDF points. The target can be `page` or an earlier positioned
-`TEXT`/`TABLE` ID. Horizontal anchors accept `left` or `right`; vertical anchors
+positioned element's ID. Horizontal anchors accept `left` or `right`; vertical anchors
 accept `top` or `bottom`. A `right` anchor positions the element's right edge;
 a `bottom` anchor positions its base after measuring its rendered height. For
 example, `"right":{"to":"page","edge":"right","offset":-40}` places the
 element's right edge 40 pt inside the page. Table height uses the actual rows and wrapped cell text,
 so a dependent element moves when data changes. Missing or later targets fail
-generation. This phase supports anchors within one page only: a positioned table
+generation. An anchored `IMAGE` retains `position.height`; when `preserveRatio`
+is true, its visible width and height determine its right and bottom edges.
+An anchored `LINE` uses the element's `width` as its stroke height and
+`position.width` as its length. With `fillToRight: true` and a `left` anchor,
+its length is recalculated from the resolved x to the page's right edge.
+This phase supports anchors within one page only: a positioned table
 that exceeds the page still fails, and linked elements do not yet paginate.
 
 ## Data paths and expressions

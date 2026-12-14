@@ -12,6 +12,7 @@ import java.io.ByteArrayInputStream;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,153 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DataPdfTest {
     @TempDir Path directory;
+
+    @Test
+    void imageAndLineAnchorsFollowTheRenderedImageAndStroke() throws Exception {
+        BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
+        Path image = directory.resolve("wide.png");
+        ImageIO.write(source, "png", image.toFile());
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"id":"picture","type":"IMAGE","path":"%s","preserveRatio":true,
+                    "position":{"right":{"to":"page","edge":"right","offset":-20},
+                                "bottom":{"to":"page","edge":"bottom","offset":-100},
+                                "width":100,"height":100}},
+                   {"id":"rule","type":"LINE","width":4,
+                    "position":{"left":{"to":"picture","edge":"left","offset":0},
+                                "top":{"to":"picture","edge":"bottom","offset":10},
+                                "width":100}},
+                   {"type":"TEXT","value":"After","fontSize":10,
+                    "position":{"left":{"to":"rule","edge":"left","offset":0},
+                                "top":{"to":"rule","edge":"bottom","offset":10},
+                                "width":100}}
+                 ]}
+                """.formatted(image);
+        Path output = directory.resolve("image-line-anchors.pdf");
+        DataPdf.write(output, jsonc);
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition after = positions.stream().filter(p -> "A".equals(p.getUnicode()))
+                    .findFirst().orElseThrow();
+            float pageWidth = document.getPage(0).getMediaBox().getWidth();
+            float pageHeight = document.getPage(0).getMediaBox().getHeight();
+            float top = after.getYDirAdj()
+                    - after.getFont().getFontDescriptor().getAscent() / 1000f * after.getFontSizeInPt();
+            assertEquals(pageWidth - 120, after.getXDirAdj(), 1);
+            assertEquals(pageHeight - 100 + 10 + 4 + 10, top, 1);
+        }
+        assertTrue(Files.size(output) > 1_000);
+    }
+
+    @Test
+    void anchoredLineFillExtendsToPageRightAtResolvedPosition() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[{"type":"LINE","width":4,"fillToRight":true,
+                   "position":{"left":{"to":"page","edge":"left","offset":100},
+                               "top":{"to":"page","edge":"top","offset":100},
+                               "width":20}}]}
+                """;
+        Path output = directory.resolve("filled-anchor-line.pdf");
+        DataPdf.write(output, jsonc);
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            BufferedImage page = new PDFRenderer(document).renderImageWithDPI(0, 72);
+            assertEquals(0x000000, page.getRGB(590, 102) & 0xffffff);
+        }
+    }
+
+    @Test
+    void lineRightAndBottomHandlesResolveItsVisibleEdges() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"id":"rule","type":"LINE","width":4,
+                    "position":{"right":{"to":"page","edge":"right","offset":-40},
+                                "bottom":{"to":"page","edge":"bottom","offset":-40},
+                                "width":100}},
+                   {"type":"TEXT","value":"After","fontSize":10,
+                    "position":{"left":{"to":"rule","edge":"left","offset":0},
+                                "top":{"to":"rule","edge":"top","offset":0},
+                                "width":100}}
+                 ]}
+                """;
+        Path output = directory.resolve("right-bottom-line.pdf");
+        DataPdf.write(output, jsonc);
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition after = positions.stream().filter(p -> "A".equals(p.getUnicode()))
+                    .findFirst().orElseThrow();
+            float top = after.getYDirAdj()
+                    - after.getFont().getFontDescriptor().getAscent() / 1000f * after.getFontSizeInPt();
+            assertEquals(document.getPage(0).getMediaBox().getWidth() - 140,
+                    after.getXDirAdj(), 1);
+            assertEquals(document.getPage(0).getMediaBox().getHeight() - 44, top, 1);
+        }
+    }
+
+    @Test
+    void dependentMovesWhenClientImageHasDifferentAspectRatio() throws Exception {
+        Path wide = directory.resolve("client-wide.png");
+        Path square = directory.resolve("client-square.png");
+        ImageIO.write(new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB), "png", wide.toFile());
+        ImageIO.write(new BufferedImage(100, 100, BufferedImage.TYPE_INT_RGB), "png", square.toFile());
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[
+                   {"id":"logo","type":"IMAGE","path":"${picture}","preserveRatio":true,
+                    "position":{"left":{"to":"page","edge":"left","offset":40},
+                                "top":{"to":"page","edge":"top","offset":100},
+                                "width":100,"height":100}},
+                   {"type":"TEXT","value":"Below","fontSize":10,
+                    "position":{"left":{"to":"logo","edge":"left","offset":0},
+                                "top":{"to":"logo","edge":"bottom","offset":10},
+                                "width":100}}
+                 ]}
+                """;
+        float wideTop = clientImageDependentTop(jsonc, wide, "wide-result.pdf");
+        float squareTop = clientImageDependentTop(jsonc, square, "square-result.pdf");
+        assertEquals(50, squareTop - wideTop, 1);
+    }
+
+    /** Renders one client image and measures the text anchored beneath it. */
+    private float clientImageDependentTop(String jsonc, Path image, String filename) throws Exception {
+        Path output = directory.resolve(filename);
+        DataPdf.write(output, jsonc, Map.of("picture", image.toString()));
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            List<TextPosition> positions = new ArrayList<>();
+            new PDFTextStripper() {
+                @Override protected void processTextPosition(TextPosition text) {
+                    positions.add(text);
+                    super.processTextPosition(text);
+                }
+            }.getText(document);
+            TextPosition below = positions.stream().filter(p -> "B".equals(p.getUnicode()))
+                    .findFirst().orElseThrow();
+            return below.getYDirAdj()
+                    - below.getFont().getFontDescriptor().getAscent() / 1000f * below.getFontSizeInPt();
+        }
+    }
 
     @Test
     void rightAndBottomAnchorsPositionOwnEdges() throws Exception {

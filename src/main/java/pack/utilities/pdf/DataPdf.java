@@ -116,6 +116,7 @@ public final class DataPdf {
         private boolean drawingPageHeader;
         private final Map<String, ElementBounds> elementBounds = new HashMap<>();
         private float renderedHeight;
+        private float renderedWidth;
 
         private record ElementBounds(float x, float top, float width, float height) { }
 
@@ -140,15 +141,19 @@ public final class DataPdf {
             }
         }
 
+        /**
+         * Resolves and draws each element in document order, recording visible bounds
+         * so later elements can target its edges.
+         *
+         * @param elements body entries in dependency order
+         * @param context data used by expressions and dynamic images
+         * @throws IOException when a resource cannot be read
+         */
         private void renderElements(JsonNode elements, JsonNode context) throws IOException {
             if (!elements.isArray()) return;
             for (JsonNode element : elements) {
-                boolean anchored = element.path("position").has("left") || element.path("position").has("right")
-                        || element.path("position").has("top") || element.path("position").has("bottom");
                 element = resolveAnchors(element, context);
                 String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
-                if (anchored && !"TEXT".equals(type) && !"TABLE".equals(type))
-                    throw new IllegalArgumentException("Âncoras de " + type + " ainda não são suportadas");
                 if (!element.path("position").isObject() && !"IF".equals(type)
                         && !"REPEAT".equals(type) && element.has("spacingBefore")) {
                     float spacing = (float) element.path("spacingBefore").asDouble();
@@ -157,6 +162,7 @@ public final class DataPdf {
                     space(spacing);
                 }
                 renderedHeight = 0;
+                renderedWidth = 0;
                 switch (type) {
                     case "TEXT" -> drawText(element, context);
                     case "IMAGE" -> drawImage(element, context);
@@ -168,19 +174,29 @@ public final class DataPdf {
                 }
                 String id = element.path("id").asText("");
                 if (!id.isBlank() && element.path("position").isObject()
-                        && ("TEXT".equals(type) || "TABLE".equals(type))) {
-                    if ("TABLE".equals(type) && renderedHeight == 0) continue;
+                        && ("TEXT".equals(type) || "TABLE".equals(type)
+                        || "IMAGE".equals(type) || "LINE".equals(type))) {
+                    if (("TABLE".equals(type) || "IMAGE".equals(type)) && renderedHeight == 0) continue;
                     if (elementBounds.containsKey(id))
                         throw new IllegalArgumentException("ID de elemento PDF duplicado: " + id);
                     JsonNode position = element.path("position");
                     float x = requiredPosition(position, "x");
-                    float width = position.has("width") ? requiredPositivePosition(position, "width")
+                    float width = "IMAGE".equals(type) ? renderedWidth : position.has("width")
+                            ? requiredPositivePosition(position, "width")
                             : pageSize.getWidth() - x;
                     elementBounds.put(id, new ElementBounds(x, requiredPosition(position, "y"), width, renderedHeight));
                 }
             }
         }
 
+        /**
+         * Converts a relative position to page coordinates using earlier visible bounds.
+         *
+         * @param element entry whose position may contain anchors
+         * @param context data used to measure variable content
+         * @return entry with resolved x and y, or the unchanged absolute entry
+         * @throws IOException when an anchored image cannot be decoded
+         */
         private JsonNode resolveAnchors(JsonNode element, JsonNode context) throws IOException {
             JsonNode position = element.path("position");
             if (!position.isObject() || (!position.has("left") && !position.has("right")
@@ -188,18 +204,39 @@ public final class DataPdf {
             if (position.has("left") == position.has("right") || position.has("top") == position.has("bottom"))
                 throw new IllegalArgumentException("Posição relativa exige uma borda horizontal e uma vertical");
             float width = requiredPositivePosition(position, "width");
+            String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
+            boolean fillToRight = "LINE".equals(type) && element.path("fillToRight").asBoolean(false);
+            if (fillToRight && position.has("right"))
+                throw new IllegalArgumentException("Linha preenchida até a borda direita exige âncora left");
+            ImageSize imageSize = "IMAGE".equals(type) ? imageSize(element, context, width) : null;
+            float visualWidth = imageSize == null ? width : imageSize.width();
             float x = position.has("left") ? anchor(position.path("left"), true)
-                    : anchor(position.path("right"), true) - width;
-            float height = position.has("bottom") ? measureHeight(element, context, width) : 0;
+                    : anchor(position.path("right"), true) - visualWidth;
+            if (fillToRight) {
+                width = pageSize.getWidth() - x;
+                if (width <= 0) throw new IllegalArgumentException("Linha preenchida começa fora da página");
+            }
+            float height = position.has("bottom") ? imageSize == null
+                    ? measureHeight(element, context, width) : imageSize.height() : 0;
             float top = position.has("top") ? anchor(position.path("top"), false)
                     : anchor(position.path("bottom"), false) - height;
             ObjectNode resolved = ((ObjectNode) element).deepCopy();
             ObjectNode resolvedPosition = (ObjectNode) resolved.path("position");
             resolvedPosition.put("x", x);
             resolvedPosition.put("y", top);
+            if (fillToRight) resolvedPosition.put("width", width);
             return resolved;
         }
 
+        /**
+         * Measures a bottom-anchored element before its top coordinate is known.
+         *
+         * @param element text, table, or line to measure
+         * @param context data used to size text and tables
+         * @param width resolved content width in PDF points
+         * @return visible height in PDF points
+         * @throws IOException when text or table resources cannot be read
+         */
         private float measureHeight(JsonNode element, JsonNode context, float width) throws IOException {
             String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
             if ("TEXT".equals(type)) {
@@ -226,8 +263,30 @@ public final class DataPdf {
                     return height;
                 } finally { contentWidth = previousWidth; }
             }
+            if ("LINE".equals(type)) return requiredPositivePosition(element, "width");
             throw new IllegalArgumentException("Âncora inferior de " + type + " ainda não é suportada");
         }
+
+        /**
+         * Measures the image drawn inside its configured box for right and bottom anchors.
+         *
+         * @param element image entry with a box height and optional resource path
+         * @param context data used to resolve its image path
+         * @param boxWidth configured box width in PDF points
+         * @return visible image dimensions, or the box when the image is unavailable
+         * @throws IOException when an existing image cannot be decoded
+         */
+        private ImageSize imageSize(JsonNode element, JsonNode context, float boxWidth) throws IOException {
+            float boxHeight = requiredPositivePosition(element.path("position"), "height");
+            if (!element.path("preserveRatio").asBoolean(true)) return new ImageSize(boxWidth, boxHeight);
+            byte[] bytes = imageBytes(element, context);
+            if (bytes == null) return new ImageSize(boxWidth, boxHeight);
+            PDImageXObject source = PDImageXObject.createFromByteArray(document, bytes, "anchor-image");
+            float scale = Math.min(boxWidth / source.getWidth(), boxHeight / source.getHeight());
+            return new ImageSize(source.getWidth() * scale, source.getHeight() * scale);
+        }
+
+        private record ImageSize(float width, float height) { }
 
         private float anchor(JsonNode anchor, boolean horizontal) {
             if (!anchor.isObject()) throw new IllegalArgumentException("Âncora deve ser um objeto");
@@ -443,18 +502,16 @@ public final class DataPdf {
             float height = requiredPositivePosition(position, "height");
             float pageWidth = page.getMediaBox().getWidth();
             float pageHeight = page.getMediaBox().getHeight();
-            if (x < 0 || top < 0 || x + width > pageWidth || top + height > pageHeight) {
-                throw new IllegalArgumentException("Posição absoluta de IMAGE fora da página");
-            }
-
-            float renderedWidth = width;
-            float renderedHeight = height;
+            renderedWidth = width;
+            renderedHeight = height;
             if (preserveRatio) {
                 // A imagem cabe na caixa sem deformar: 20x10 em uma caixa 80x80 vira 80x40.
                 float scale = Math.min(width / image.getWidth(), height / image.getHeight());
                 renderedWidth = image.getWidth() * scale;
                 renderedHeight = image.getHeight() * scale;
             }
+            if (x < 0 || top < 0 || x + renderedWidth > pageWidth || top + renderedHeight > pageHeight)
+                throw new IllegalArgumentException("Posição absoluta de IMAGE fora da página");
             // ImageView mantém o conteúdo no canto superior esquerdo quando a
             // proporção reduz a área útil; o PDF repete essa mesma âncora para
             // que x/y tenham a mesma leitura no canvas e no documento final.
@@ -511,6 +568,7 @@ public final class DataPdf {
             stream.moveTo(x, pdfY);
             stream.lineTo(x + length, pdfY);
             stream.stroke();
+            renderedHeight = strokeWidth;
             stream.setStrokingColor(0, 0, 0);
         }
 
