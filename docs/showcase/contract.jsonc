@@ -1,0 +1,27 @@
+// Fictional service agreement. Data is in contract-data.json.
+{
+  "page": { "size": "A4", "margin": 48 },
+  "fonts": {
+    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+  },
+  "pageHeader": [
+    { "type": "TEXT", "value": "ATELIÊ NORTE  /  DOCUMENTOS", "fontSize": 8, "bold": true, "color": "#255B72", "spacingAfter": 4 },
+    { "type": "LINE", "width": 1.5, "color": "#255B72", "spacingAfter": 16 }
+  ],
+  "body": [
+    { "type": "TEXT", "value": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS", "fontSize": 17, "bold": true, "color": "#173C51", "spacingBefore": 10, "spacingAfter": 5 },
+    { "type": "TEXT", "value": "${reference}  ·  ${date}", "fontSize": 9, "color": "#537081", "spacingAfter": 20 },
+    { "type": "TEXT", "value": "PARTES", "fontSize": 9, "bold": true, "color": "#255B72", "spacingAfter": 5 },
+    { "type": "TEXT", "value": "CONTRATANTE  ${client}", "fontSize": 9.5, "spacingAfter": 3 },
+    { "type": "TEXT", "value": "CONTRATADA  ${provider}", "fontSize": 9.5, "spacingAfter": 15 },
+    { "type": "LINE", "width": 0.7, "color": "#C5D4DC", "spacingAfter": 15 },
+    { "type": "REPEAT", "path": "clauses", "body": [
+      { "type": "TEXT", "value": "${heading}", "fontSize": 10, "bold": true, "color": "#173C51", "spacingBefore": 8, "spacingAfter": 5 },
+      { "type": "TEXT", "value": "${text}", "fontSize": 9.5, "color": "#293B43", "spacingAfter": 7 }
+    ] },
+    { "type": "LINE", "width": 0.7, "color": "#C5D4DC", "spacingBefore": 10, "spacingAfter": 12 },
+    { "type": "TEXT", "value": "Firmado em ${city}, ${date}.", "fontSize": 9, "spacingAfter": 12 },
+    { "type": "TEXT", "value": "CONTRATANTE  ${client}     |     CONTRATADA  ${provider}", "fontSize": 8, "bold": true, "color": "#255B72", "spacingAfter": 0 }
+  ]
+}

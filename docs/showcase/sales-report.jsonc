@@ -1,0 +1,33 @@
+// Fictional construction-materials sales report. Data is in sales-report-data.json.
+{
+  "page": { "size": "A4", "margin": 38 },
+  "fonts": {
+    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+  },
+  "pageHeader": [
+    { "type": "TEXT", "value": "PEDRA & CAL  /  INTELIGÊNCIA COMERCIAL", "fontSize": 8, "bold": true, "color": "#A15B22", "spacingAfter": 4 },
+    { "type": "LINE", "width": 2, "color": "#D58B36", "spacingAfter": 12 }
+  ],
+  "body": [
+    { "type": "TEXT", "value": "Relatório de vendas", "fontSize": 20, "bold": true, "color": "#503B2A", "spacingBefore": 12, "spacingAfter": 4 },
+    { "type": "TEXT", "value": "${period}  ·  ${branch}", "fontSize": 9, "color": "#796858", "spacingAfter": 16 },
+    { "type": "TEXT", "value": "FATURAMENTO  ${revenue}       PEDIDOS  ${orders}       ITENS VENDIDOS  ${units}", "fontSize": 10, "bold": true, "color": "#A15B22", "spacingAfter": 18 },
+    { "type": "TABLE", "rowsPath": "sales", "rowHeight": 24, "fontSize": 8.5, "headerFontSize": 8.5,
+      "cellPadding": 6, "spacingAfter": 14, "headerBackgroundColor": "#A15B22",
+      "headerTextColor": "#FFFFFF", "alternateRowColor": "#FBF5ED",
+      "borderColor": "#E1D5C7", "borderWidth": 0.4,
+      "columns": [
+        { "header": "DATA", "value": "${date}", "weight": 1.05 },
+        { "header": "PEDIDO", "value": "${order}", "weight": 0.9 },
+        { "header": "CATEGORIA", "value": "${category}", "weight": 1.25 },
+        { "header": "MATERIAL / DESCRIÇÃO", "value": "${product}", "weight": 3.5, "wrap": true },
+        { "header": "QTD.", "value": "${quantity}", "weight": 0.7, "align": "RIGHT" },
+        { "header": "TOTAL", "value": "${total}", "weight": 1.15, "align": "RIGHT" }
+      ]
+    },
+    { "type": "LINE", "width": 1.5, "color": "#D58B36", "spacingAfter": 18 },
+    { "type": "TEXT", "value": "TOTAL DO PERÍODO   ${revenue}", "fontSize": 12, "bold": true, "align": "RIGHT", "color": "#503B2A", "spacingAfter": 5 },
+    { "type": "TEXT", "value": "Fonte: pedidos fictícios para demonstração do layout.", "fontSize": 8, "color": "#796858", "spacingAfter": 0 }
+  ]
+}

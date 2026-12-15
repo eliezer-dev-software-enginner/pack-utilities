@@ -1,0 +1,35 @@
+// Fictional project proposal. Data is in project-proposal-data.json.
+{
+  "page": { "size": "A4", "margin": 46 },
+  "fonts": {
+    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+  },
+  "pageHeader": [
+    { "type": "TEXT", "value": "ÓRBITA  /  CONSULTORIA DIGITAL", "fontSize": 9, "bold": true, "color": "#6856A5", "spacingAfter": 4 },
+    { "type": "LINE", "width": 2, "color": "#6856A5", "spacingAfter": 20 }
+  ],
+  "body": [
+    { "type": "TEXT", "value": "PROPOSTA DE PROJETO", "fontSize": 19, "bold": true, "color": "#29234B", "spacingBefore": 9, "spacingAfter": 5 },
+    { "type": "TEXT", "value": "${project}", "fontSize": 13, "color": "#6856A5", "spacingAfter": 14 },
+    { "type": "TEXT", "value": "Preparada para ${client}  ·  ${date}", "fontSize": 9, "color": "#635F72", "spacingAfter": 22 },
+    { "type": "TEXT", "value": "O DESAFIO", "fontSize": 9, "bold": true, "color": "#6856A5", "spacingAfter": 6 },
+    { "type": "TEXT", "value": "${challenge}", "fontSize": 10, "color": "#292840", "spacingAfter": 18 },
+    { "type": "TEXT", "value": "ENTREGAS E PRAZOS", "fontSize": 9, "bold": true, "color": "#6856A5", "spacingAfter": 8 },
+    { "type": "TABLE", "rowsPath": "milestones", "rowHeight": 29, "fontSize": 9,
+      "cellPadding": 7, "headerBackgroundColor": "#6856A5", "headerTextColor": "#FFFFFF",
+      "alternateRowColor": "#F5F2FB", "borderColor": "#DDD6ED", "borderWidth": 0.5,
+      "spacingAfter": 19,
+      "columns": [
+        { "header": "ETAPA", "value": "${stage}", "weight": 1.4 },
+        { "header": "ENTREGA", "value": "${deliverable}", "weight": 3.6, "wrap": true },
+        { "header": "PRAZO", "value": "${deadline}", "weight": 1.1, "align": "RIGHT" }
+      ]
+    },
+    { "type": "TEXT", "value": "INVESTIMENTO", "fontSize": 9, "bold": true, "color": "#6856A5", "spacingAfter": 6 },
+    { "type": "TEXT", "value": "${price}", "fontSize": 17, "bold": true, "color": "#29234B", "spacingAfter": 5 },
+    { "type": "TEXT", "value": "${payment}", "fontSize": 9, "color": "#635F72", "spacingAfter": 17 },
+    { "type": "LINE", "width": 0.7, "color": "#DDD6ED", "spacingAfter": 10 },
+    { "type": "TEXT", "value": "Proposta válida até ${validUntil}. Escopo e cronograma sujeitos à aprovação conjunta.", "fontSize": 8.5, "color": "#635F72", "spacingAfter": 0 }
+  ]
+}

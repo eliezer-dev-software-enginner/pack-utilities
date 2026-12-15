@@ -12,7 +12,7 @@ The repository includes the Gradle Wrapper, so a separate Gradle installation is
   Overloads without a `ZoneId` use the JVM default time zone.
 - `CurrencyPack`: Brazilian real formatting and conversion of cent strings to `BigDecimal`.
 - `DataPdf`: JSONC-template PDF generation with text, images, colored rules,
-  conditions, repetition, styled paginated tables, and repeated page
+  repetition, styled paginated tables, and repeated page
   headers.
 
 ## Installation
@@ -105,8 +105,8 @@ The two-argument overload renders literal template content without external data
 Use the three-argument overload when the template contains `${field}` expressions.
 
 Templates use `${field}` expressions in `TEXT`, `IMAGE`, and `TABLE` headers/cells. `REPEAT`
-iterates over lists, `IF` controls optional blocks, and `pageHeader` is rendered again on
-every page.
+iterates over lists, and `pageHeader` is rendered again on every page. Applications
+can compose static sections before passing a template to `DataPdf`.
 
 `TEXT` may also declare `position: {x, y, width}` in PDF points measured from the
 top-left page corner. Positioned text is independent from the normal vertical flow.
@@ -126,11 +126,26 @@ The library ships DejaVu Sans regular and bold at:
 - `/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf`
 
 See the **[complete DataPdf JSONC template reference](docs/DATA_PDF.md)** for the
-root schema, every element and property, path resolution, conditions, pagination,
+root schema, every element and property, path resolution, pagination,
 resource loading, errors, limitations, and a full template.
 
 See [`DataPdfTest`](src/test/java/pack/utilities/pdf/DataPdfTest.java) for an executable
-template containing repetition, conditional content, pagination, and a table.
+template containing repetition, pagination, and a table.
+
+### PDF showcase
+
+The examples below pair a JSONC layout with fictional data and its rendered PDF.
+They can be opened directly or adapted as starting points for applications.
+
+| Example | JSONC layout | Sample data | Rendered PDF |
+| --- | --- | --- | --- |
+| Service agreement | [contract.jsonc](docs/showcase/contract.jsonc) | [JSON](docs/showcase/contract-data.json) | [contract.pdf](docs/showcase/contract.pdf) |
+| Construction-materials sales report (multiple pages) | [sales-report.jsonc](docs/showcase/sales-report.jsonc) | [JSON](docs/showcase/sales-report-data.json) | [sales-report.pdf](docs/showcase/sales-report.pdf) |
+| Digital project proposal | [project-proposal.jsonc](docs/showcase/project-proposal.jsonc) | [JSON](docs/showcase/project-proposal-data.json) | [project-proposal.pdf](docs/showcase/project-proposal.pdf) |
+
+Run `./gradlew test --tests pack.utilities.pdf.PdfShowcaseTest --rerun-tasks` to
+regenerate the PDFs in `build/reports/pdf-showcase/`. See the
+[showcase notes](docs/showcase/README.md) before updating the published copies.
 
 ## License
 
