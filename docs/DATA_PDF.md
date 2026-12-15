@@ -7,7 +7,7 @@
 
 The renderer is intentionally data-driven. Application code maps its domain to
 plain objects, records, maps, and lists; the template controls pages, fonts,
-text, images, rules, conditional sections, repeated sections, and tables.
+text, images, rules, repeated sections, and tables.
 
 ## Flow templates and visual editors
 
@@ -18,10 +18,9 @@ Converting a flowing order template to absolute coordinates can therefore
 change the document, even when the first page looks similar. An editor must
 preserve unsupported flow constructs rather than discard them on save.
 
-For an editor that gives each element one visibility condition, calculate a
-single boolean in the caller's data map. For example, `podeExibirPix` can mean
-that bank details are enabled, bank text is present, and the PIX key is present.
-Then use one `IF` with `"path": "podeExibirPix"` around that element.
+When a document needs different sets of sections, keep separate template
+variants or compose them from static sections in the calling application.
+`DataPdf` renders the template it receives without a conditional element type.
 
 ```java
 import pack.utilities.pdf.DataPdf;
@@ -126,14 +125,8 @@ names. Use quoted JSON property names and values.
         { "header": "Total", "value": "${total}", "weight": 1 }
       ]
     },
-    {
-      "type": "IF",
-      "path": "showNotes",
-      "body": [
-        { "type": "LINE" },
-        { "type": "TEXT", "value": "${notes}" }
-      ]
-    }
+    { "type": "LINE" },
+    { "type": "TEXT", "value": "${notes}" }
   ]
 }
 ```
@@ -278,7 +271,7 @@ other Jackson-compatible objects can be supplied.
 ## Element reference
 
 Every element requires `type`. Type names are case-insensitive. Supported types
-are `TEXT`, `IMAGE`, `LINE`, `TABLE`, `REPEAT`, and `IF`. An unknown or missing
+are `TEXT`, `IMAGE`, `LINE`, `TABLE`, and `REPEAT`. An unknown or missing
 type throws `IllegalArgumentException`.
 
 ### `TEXT`
@@ -308,8 +301,6 @@ Renders interpolated text and wraps it to the writable page width.
 | `spacingAfter` | number | `7` | Vertical space in points after the final rendered line. |
 
 The optional `spacingBefore` also applies to flowing images, lines, and tables.
-It is evaluated only when the element is rendered, so conditional blocks do not
-reserve space when their condition is false.
 
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
 normalized while wrapping. Explicit multiline text is not preserved.
@@ -484,39 +475,7 @@ Renders a nested body once for every item in an array.
 | `path` | string | yes | Path to an array. A missing or non-array value renders nothing. |
 | `body` | array | yes | Elements rendered with each array item as the current context. |
 
-Nested `REPEAT`, `IF`, and `TABLE` elements are supported.
-
-### `IF`
-
-Conditionally renders a nested body.
-
-```jsonc
-{
-  "type": "IF",
-  "path": "status",
-  "equals": "PAID",
-  "body": [
-    { "type": "TEXT", "value": "Paid", "bold": true }
-  ]
-}
-```
-
-| Property | Type | Required | Behavior |
-| --- | --- | --- | --- |
-| `path` | string | yes | Value tested against the current context, then root data. |
-| `equals` | string | no | When present, visibility is an exact, case-sensitive comparison with the value converted to text. |
-| `body` | array | yes | Elements rendered when the condition is true. |
-
-Without `equals`, truthiness is:
-
-- boolean: `true` is visible;
-- number: any non-zero value is visible;
-- string: any non-blank value is visible;
-- missing or `null`: hidden;
-- object or array: currently hidden because they do not produce scalar text.
-
-Use an explicit boolean such as `showBankDetails` when testing whether a
-collection or object should appear.
+Nested `REPEAT` and `TABLE` elements are supported.
 
 ## Pagination behavior
 
@@ -629,14 +588,8 @@ Extend `DataPdf` and its tests before publishing templates that depend on them.
       ]
     },
     { "type": "TEXT", "value": "Total: ${total}", "fontSize": 16, "bold": true, "align": "RIGHT", "spacingBefore": 6 },
-    {
-      "type": "IF",
-      "path": "showNotes",
-      "body": [
-        { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingBefore": 8, "spacingAfter": 3 },
-        { "type": "TEXT", "value": "${notes}", "fontSize": 9 }
-      ]
-    },
+    { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingBefore": 8, "spacingAfter": 3 },
+    { "type": "TEXT", "value": "${notes}", "fontSize": 9 }
   ]
 }
 ```

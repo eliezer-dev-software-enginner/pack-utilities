@@ -26,6 +26,20 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void rejectsConditionalElementsInsteadOfSilentlyDroppingThem() {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "body":[{"type":"IF","path":"show","body":[
+                   {"type":"TEXT","value":"Unexpected"}]}]}
+                """;
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+                () -> DataPdf.write(directory.resolve("conditional.pdf"), jsonc, Map.of("show", true)));
+        assertTrue(error.getMessage().contains("IF"));
+    }
+
+    @Test
     void imageAndLineAnchorsFollowTheRenderedImageAndStroke() throws Exception {
         BufferedImage source = new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB);
         Path image = directory.resolve("wide.png");
@@ -551,7 +565,7 @@ class DataPdfTest {
     }
 
     @Test
-    void rendersJsoncDataRepeatsConditionsTablesAndPagination() throws Exception {
+    void rendersJsoncDataRepeatsTablesAndPagination() throws Exception {
         String template = """
                 {
                   // Layout belongs to data, not to Java coordinates.
@@ -572,9 +586,7 @@ class DataPdfTest {
                          {"header": "${valueHeader}", "value": "${value}", "weight": 1}
                        ]}
                     ]},
-                    {"type": "IF", "path": "showFooter", "body": [
-                      {"type": "TEXT", "value": "${footer}", "fontSize": 10}
-                    ]}
+                    {"type": "TEXT", "value": "${footer}", "fontSize": 10}
                   ]
                 }
                 """;
@@ -585,7 +597,6 @@ class DataPdfTest {
                 "title", "Pedido orientado a dados",
                 "groups", List.of(Map.of("name", "Grupo principal", "itemHeader", "Item", "rows", rows)),
                 "valueHeader", "Valor",
-                "showFooter", true,
                 "footer", "Total calculado"
         );
         Path output = directory.resolve("data.pdf");

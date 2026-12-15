@@ -154,7 +154,7 @@ public final class DataPdf {
             for (JsonNode element : elements) {
                 element = resolveAnchors(element, context);
                 String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
-                if (!element.path("position").isObject() && !"IF".equals(type)
+                if (!element.path("position").isObject()
                         && !"REPEAT".equals(type) && element.has("spacingBefore")) {
                     float spacing = (float) element.path("spacingBefore").asDouble();
                     if (!Float.isFinite(spacing) || spacing < 0)
@@ -169,7 +169,6 @@ public final class DataPdf {
                     case "LINE" -> drawLine(element);
                     case "TABLE" -> drawTable(element, context);
                     case "REPEAT" -> repeat(element, context);
-                    case "IF" -> conditional(element, context);
                     default -> throw new IllegalArgumentException("Elemento PDF desconhecido: " + type);
                 }
                 String id = element.path("id").asText("");
@@ -325,15 +324,6 @@ public final class DataPdf {
             JsonNode values = resolveNode(element.path("path").asText(), context);
             if (!values.isArray()) return;
             for (JsonNode value : values) renderElements(element.path("body"), value);
-        }
-
-        private void conditional(JsonNode element, JsonNode context) throws IOException {
-            JsonNode value = resolveNode(element.path("path").asText(), context);
-            boolean visible = value.isBoolean() ? value.asBoolean()
-                    : value.isNumber() ? value.asDouble() != 0
-                    : !value.isMissingNode() && !value.isNull() && !value.asText().isBlank();
-            if (element.has("equals")) visible = element.path("equals").asText().equals(value.asText());
-            if (visible) renderElements(element.path("body"), context);
         }
 
         private void drawText(JsonNode element, JsonNode context) throws IOException {
