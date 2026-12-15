@@ -169,6 +169,8 @@ resource fails generation with `IOException`.
 `pageHeader` is an optional array of normal elements. It is rendered at the top
 of every page, including pages created by automatic table or content pagination.
 Expressions in a page header always resolve against the root data object.
+Positioned header elements may reuse their IDs on later pages. Their visible
+bottom edge reserves space above flowing body content on each page.
 
 Keep the header shorter than the available page height. Page breaks are disabled
 while the header itself is being rendered, so an oversized header is not split.

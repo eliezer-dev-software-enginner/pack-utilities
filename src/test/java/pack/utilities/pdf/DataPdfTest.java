@@ -26,6 +26,39 @@ class DataPdfTest {
     @TempDir Path directory;
 
     @Test
+    void repeatsPositionedHeaderIdsAndKeepsPaginatedTableBelowIt() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "pageHeader":[
+                   {"id":"brand","type":"TEXT","value":"HEADER EVERY PAGE",
+                    "fontSize":12,"position":{"x":40,"y":44,"width":250}},
+                   {"id":"rule","type":"LINE","width":1,
+                    "position":{"left":{"to":"brand","edge":"left","offset":0},
+                                "top":{"to":"brand","edge":"bottom","offset":5},"width":515}}
+                 ],
+                 "body":[{"type":"TABLE","rowsPath":"rows","rowHeight":28,
+                          "columns":[{"header":"Item","value":"${name}"}]}]}
+                """;
+        List<Map<String, String>> rows = new java.util.ArrayList<>();
+        for (int index = 1; index <= 50; index++) rows.add(Map.of("name", "Item " + index));
+        Path output = directory.resolve("repeated-positioned-header.pdf");
+        DataPdf.write(output, jsonc, Map.of("rows", rows));
+        try (PDDocument document = PDDocument.load(output.toFile())) {
+            assertTrue(document.getNumberOfPages() > 1);
+            PDFTextStripper stripper = new PDFTextStripper();
+            for (int page = 1; page <= document.getNumberOfPages(); page++) {
+                stripper.setStartPage(page);
+                stripper.setEndPage(page);
+                String text = stripper.getText(document);
+                assertTrue(text.contains("HEADER EVERY PAGE"));
+                assertTrue(text.contains("Item"));
+            }
+        }
+    }
+
+    @Test
     void rejectsConditionalElementsInsteadOfSilentlyDroppingThem() {
         String jsonc = """
                 {"page":{"size":"A4","margin":40},

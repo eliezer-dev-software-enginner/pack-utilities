@@ -114,6 +114,7 @@ public final class DataPdf {
         private float contentX;
         private float contentWidth;
         private boolean drawingPageHeader;
+        private float positionedHeaderBottom;
         private final Map<String, ElementBounds> elementBounds = new HashMap<>();
         private float renderedHeight;
         private float renderedWidth;
@@ -171,6 +172,9 @@ public final class DataPdf {
                     case "REPEAT" -> repeat(element, context);
                     default -> throw new IllegalArgumentException("Elemento PDF desconhecido: " + type);
                 }
+                if (drawingPageHeader && element.path("position").isObject())
+                    positionedHeaderBottom = Math.max(positionedHeaderBottom,
+                            requiredPosition(element.path("position"), "y") + renderedHeight);
                 String id = element.path("id").asText("");
                 if (!id.isBlank() && element.path("position").isObject()
                         && ("TEXT".equals(type) || "TABLE".equals(type)
@@ -726,17 +730,23 @@ public final class DataPdf {
 
         private void newPage() throws IOException {
             closeStream();
+            // Positioned IDs describe bounds on one page. A repeated header may reuse
+            // the same IDs on every page, while cross-page anchors remain unsupported.
+            elementBounds.clear();
             page = new PDPage(pageSize);
             document.addPage(page);
             stream = new PDPageContentStream(document, page);
             contentX = margin;
             contentWidth = page.getMediaBox().getWidth() - margin * 2;
             y = page.getMediaBox().getHeight() - margin;
+            positionedHeaderBottom = 0;
             JsonNode header = template.path("pageHeader");
             if (header.isArray()) {
                 drawingPageHeader = true;
                 try { renderElements(header, root); }
                 finally { drawingPageHeader = false; }
+                if (positionedHeaderBottom > 0)
+                    y = Math.min(y, page.getMediaBox().getHeight() - positionedHeaderBottom - 8);
             }
         }
 
