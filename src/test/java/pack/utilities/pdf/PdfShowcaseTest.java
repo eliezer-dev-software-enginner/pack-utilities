@@ -49,6 +49,12 @@ class PdfShowcaseTest {
             String text = new PDFTextStripper().getText(document);
             assertTrue(text.contains(beginning), name + " title");
             assertTrue(text.contains(ending), name + " ending");
+            if (name.equals("sales-report")) {
+                PDFTextStripper lastPage = new PDFTextStripper();
+                lastPage.setStartPage(document.getNumberOfPages());
+                lastPage.setEndPage(document.getNumberOfPages());
+                assertTrue(lastPage.getText(document).contains("TOTAL DO PERÍODO"));
+            }
         }
     }
 }

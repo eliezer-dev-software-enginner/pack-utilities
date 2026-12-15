@@ -1,27 +1,756 @@
-// Fictional service agreement. Data is in contract-data.json.
+// Editable in Amigo PDF. Apply the matching -data.json for the preview.
 {
-  "page": { "size": "A4", "margin": 48 },
+  "page": {
+    "size": "A4",
+    "orientation": "PORTRAIT",
+    "margin": 48
+  },
   "fonts": {
     "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
     "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
   },
+  "amigoPdf": {
+    "previews": [
+      {
+        "value": "ATELIÊ NORTE / DOCUMENTOS"
+      },
+      {},
+      {
+        "value": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS"
+      },
+      {
+        "value": "AN-2026-018"
+      },
+      {
+        "value": "14 de dezembro de 2026"
+      },
+      {
+        "value": "PARTES"
+      },
+      {
+        "value": "Horizonte Comércio Ltda."
+      },
+      {
+        "value": "Ateliê Norte Design Ltda."
+      },
+      {},
+      {
+        "value": "1. OBJETO"
+      },
+      {
+        "value": "A contratada desenvolverá a identidade visual e o conjunto de materiais digitais da campanha de lançamento da contratante, conforme as entregas descritas neste instrumento."
+      },
+      {
+        "value": "2. ESCOPO"
+      },
+      {
+        "value": "O trabalho compreende diagnóstico da marca, proposta de direção visual, manual resumido de aplicação e seis peças digitais em formatos acordados pelas partes. Alterações fora desse conjunto serão orçadas separadamente."
+      },
+      {
+        "value": "3. PRAZO"
+      },
+      {
+        "value": "A execução terá duração estimada de 30 dias corridos após o recebimento integral dos materiais de referência. A contratante responderá às solicitações de revisão em até cinco dias úteis."
+      },
+      {
+        "value": "4. REMUNERAÇÃO"
+      },
+      {
+        "value": "Pelos serviços, a contratante pagará R$ 18.400,00 em duas parcelas iguais: a primeira na assinatura e a segunda na aprovação da direção visual. Despesas externas dependem de autorização prévia."
+      },
+      {
+        "value": "5. REVISÕES E ACEITE"
+      },
+      {
+        "value": "Cada entrega inclui duas rodadas de ajustes consolidados. Considera-se aceita a entrega quando houver aprovação por escrito ou quando transcorrerem dez dias úteis sem manifestação após seu envio."
+      },
+      {
+        "value": "6. DIREITOS DE USO"
+      },
+      {
+        "value": "Após a quitação integral, a contratante poderá utilizar as peças finais aprovadas em seus canais comerciais. Estudos e alternativas não aprovados permanecem sob titularidade da contratada."
+      },
+      {
+        "value": "7. CONFIDENCIALIDADE"
+      },
+      {
+        "value": "As partes manterão em sigilo informações comerciais e estratégicas recebidas durante o projeto, salvo dados já públicos ou cuja divulgação tenha sido autorizada por escrito."
+      },
+      {
+        "value": "8. ENCERRAMENTO"
+      },
+      {
+        "value": "O contrato poderá ser encerrado por acordo escrito. Em caso de encerramento antecipado, serão devidos os serviços comprovadamente executados até a data da comunicação."
+      },
+      {},
+      {
+        "value": "Belo Horizonte"
+      },
+      {
+        "value": "CONTRATANTE"
+      },
+      {
+        "value": "CONTRATADA"
+      },
+      {
+        "value": "Horizonte Comércio Ltda."
+      },
+      {
+        "value": "Ateliê Norte Design Ltda."
+      }
+    ]
+  },
   "pageHeader": [
-    { "type": "TEXT", "value": "ATELIÊ NORTE  /  DOCUMENTOS", "fontSize": 8, "bold": true, "color": "#255B72", "spacingAfter": 4 },
-    { "type": "LINE", "width": 1.5, "color": "#255B72", "spacingAfter": 16 }
+    {
+      "id": "contract-brand",
+      "type": "TEXT",
+      "value": "ATELIÊ NORTE / DOCUMENTOS",
+      "fontSize": 8,
+      "bold": true,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "x": 48,
+        "y": 40,
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-header-rule",
+      "type": "LINE",
+      "width": 1.5,
+      "color": "#255B72",
+      "position": {
+        "x": 48,
+        "y": 64,
+        "width": 499
+      }
+    }
   ],
   "body": [
-    { "type": "TEXT", "value": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS", "fontSize": 17, "bold": true, "color": "#173C51", "spacingBefore": 10, "spacingAfter": 5 },
-    { "type": "TEXT", "value": "${reference}  ·  ${date}", "fontSize": 9, "color": "#537081", "spacingAfter": 20 },
-    { "type": "TEXT", "value": "PARTES", "fontSize": 9, "bold": true, "color": "#255B72", "spacingAfter": 5 },
-    { "type": "TEXT", "value": "CONTRATANTE  ${client}", "fontSize": 9.5, "spacingAfter": 3 },
-    { "type": "TEXT", "value": "CONTRATADA  ${provider}", "fontSize": 9.5, "spacingAfter": 15 },
-    { "type": "LINE", "width": 0.7, "color": "#C5D4DC", "spacingAfter": 15 },
-    { "type": "REPEAT", "path": "clauses", "body": [
-      { "type": "TEXT", "value": "${heading}", "fontSize": 10, "bold": true, "color": "#173C51", "spacingBefore": 8, "spacingAfter": 5 },
-      { "type": "TEXT", "value": "${text}", "fontSize": 9.5, "color": "#293B43", "spacingAfter": 7 }
-    ] },
-    { "type": "LINE", "width": 0.7, "color": "#C5D4DC", "spacingBefore": 10, "spacingAfter": 12 },
-    { "type": "TEXT", "value": "Firmado em ${city}, ${date}.", "fontSize": 9, "spacingAfter": 12 },
-    { "type": "TEXT", "value": "CONTRATANTE  ${client}     |     CONTRATADA  ${provider}", "fontSize": 8, "bold": true, "color": "#255B72", "spacingAfter": 0 }
+    {
+      "id": "contract-title",
+      "type": "TEXT",
+      "value": "CONTRATO DE PRESTAÇÃO DE SERVIÇOS",
+      "fontSize": 17,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "x": 48,
+        "y": 82,
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-reference",
+      "type": "TEXT",
+      "value": "${reference}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#537081",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-title",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-date",
+      "type": "TEXT",
+      "value": "${date}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#537081",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-reference",
+          "edge": "bottom",
+          "offset": 2
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-parties-title",
+      "type": "TEXT",
+      "value": "PARTES",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-date",
+          "edge": "bottom",
+          "offset": 18
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-client",
+      "type": "TEXT",
+      "value": "${client}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-parties-title",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-provider",
+      "type": "TEXT",
+      "value": "${provider}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-client",
+          "edge": "bottom",
+          "offset": 4
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-parties-rule",
+      "type": "LINE",
+      "width": 0.7,
+      "color": "#C5D4DC",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-provider",
+          "edge": "bottom",
+          "offset": 16
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-1-heading",
+      "type": "TEXT",
+      "value": "${clauses.c1.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-parties-rule",
+          "edge": "bottom",
+          "offset": 12
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-1-text",
+      "type": "TEXT",
+      "value": "${clauses.c1.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-1-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-2-heading",
+      "type": "TEXT",
+      "value": "${clauses.c2.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-1-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-2-text",
+      "type": "TEXT",
+      "value": "${clauses.c2.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-2-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-3-heading",
+      "type": "TEXT",
+      "value": "${clauses.c3.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-2-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-3-text",
+      "type": "TEXT",
+      "value": "${clauses.c3.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-3-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-4-heading",
+      "type": "TEXT",
+      "value": "${clauses.c4.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-3-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-4-text",
+      "type": "TEXT",
+      "value": "${clauses.c4.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-4-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-5-heading",
+      "type": "TEXT",
+      "value": "${clauses.c5.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-4-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-5-text",
+      "type": "TEXT",
+      "value": "${clauses.c5.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-5-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-6-heading",
+      "type": "TEXT",
+      "value": "${clauses.c6.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-5-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-6-text",
+      "type": "TEXT",
+      "value": "${clauses.c6.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-6-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-7-heading",
+      "type": "TEXT",
+      "value": "${clauses.c7.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-6-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-7-text",
+      "type": "TEXT",
+      "value": "${clauses.c7.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-7-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-8-heading",
+      "type": "TEXT",
+      "value": "${clauses.c8.heading}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#173C51",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-7-text",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-clause-8-text",
+      "type": "TEXT",
+      "value": "${clauses.c8.text}",
+      "fontSize": 9.5,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-8-heading",
+          "edge": "bottom",
+          "offset": 5
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-footer-rule",
+      "type": "LINE",
+      "width": 0.7,
+      "color": "#C5D4DC",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-clause-8-text",
+          "edge": "bottom",
+          "offset": 15
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-city",
+      "type": "TEXT",
+      "value": "${city}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#293B43",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-footer-rule",
+          "edge": "bottom",
+          "offset": 8
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "contract-client-label",
+      "type": "TEXT",
+      "value": "CONTRATANTE",
+      "fontSize": 8,
+      "bold": true,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-city",
+          "edge": "bottom",
+          "offset": 12
+        },
+        "width": 235
+      }
+    },
+    {
+      "id": "contract-provider-label",
+      "type": "TEXT",
+      "value": "CONTRATADA",
+      "fontSize": 8,
+      "bold": true,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 300
+        },
+        "top": {
+          "to": "contract-city",
+          "edge": "bottom",
+          "offset": 12
+        },
+        "width": 245
+      }
+    },
+    {
+      "id": "contract-client-signature",
+      "type": "TEXT",
+      "value": "${client}",
+      "fontSize": 8,
+      "bold": false,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "contract-client-label",
+          "edge": "bottom",
+          "offset": 3
+        },
+        "width": 235
+      }
+    },
+    {
+      "id": "contract-provider-signature",
+      "type": "TEXT",
+      "value": "${provider}",
+      "fontSize": 8,
+      "bold": false,
+      "color": "#255B72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 300
+        },
+        "top": {
+          "to": "contract-provider-label",
+          "edge": "bottom",
+          "offset": 3
+        },
+        "width": 245
+      }
+    }
   ]
 }

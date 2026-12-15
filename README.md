@@ -117,8 +117,9 @@ the source image inside that rectangle without distortion.
 `LINE` may use `position: {x, y, width}` for an absolute segment; the position
 width is its length, while the element-level `width` is its stroke thickness.
 Positioned `TEXT` and `TABLE` can also use relative `left`/`right` and `top`/`bottom` anchors
-to a page edge or an earlier element ID. See the template reference for the
-schema and current one-page limit.
+to a page edge or an earlier element ID. A positioned table with `paginate: true`
+can continue onto later pages. See the template reference for the schema and
+pagination limits.
 
 The library ships DejaVu Sans regular and bold at:
 
@@ -134,8 +135,9 @@ template containing repetition, pagination, and a table.
 
 ### PDF showcase
 
-The examples below pair a JSONC layout with fictional data and its rendered PDF.
-They can be opened directly or adapted as starting points for applications.
+The examples below pair an Amigo PDF editable JSONC layout with fictional data
+and its rendered PDF. They can be opened in its visual canvas and adapted as
+starting points for applications. The sales report keeps its multipage table.
 
 | Example | JSONC layout | Sample data | Rendered PDF |
 | --- | --- | --- | --- |

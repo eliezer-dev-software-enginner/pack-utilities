@@ -118,6 +118,7 @@ public final class DataPdf {
         private final Map<String, ElementBounds> elementBounds = new HashMap<>();
         private float renderedHeight;
         private float renderedWidth;
+        private float renderedTop;
 
         private record ElementBounds(float x, float top, float width, float height) { }
 
@@ -164,6 +165,7 @@ public final class DataPdf {
                 }
                 renderedHeight = 0;
                 renderedWidth = 0;
+                renderedTop = Float.NaN;
                 switch (type) {
                     case "TEXT" -> drawText(element, context);
                     case "IMAGE" -> drawImage(element, context);
@@ -187,7 +189,9 @@ public final class DataPdf {
                     float width = "IMAGE".equals(type) ? renderedWidth : position.has("width")
                             ? requiredPositivePosition(position, "width")
                             : pageSize.getWidth() - x;
-                    elementBounds.put(id, new ElementBounds(x, requiredPosition(position, "y"), width, renderedHeight));
+                    elementBounds.put(id, new ElementBounds(x,
+                            Float.isNaN(renderedTop) ? requiredPosition(position, "y") : renderedTop,
+                            width, renderedHeight));
                 }
             }
         }
@@ -208,6 +212,9 @@ public final class DataPdf {
                 throw new IllegalArgumentException("Posição relativa exige uma borda horizontal e uma vertical");
             float width = requiredPositivePosition(position, "width");
             String type = element.path("type").asText("").toUpperCase(Locale.ROOT);
+            if ("TABLE".equals(type) && element.path("paginate").asBoolean(false)
+                    && position.has("bottom"))
+                throw new IllegalArgumentException("Tabela paginada exige âncora vertical top");
             boolean fillToRight = "LINE".equals(type) && element.path("fillToRight").asBoolean(false);
             if (fillToRight && position.has("right"))
                 throw new IllegalArgumentException("Linha preenchida até a borda direita exige âncora left");
@@ -593,7 +600,14 @@ public final class DataPdf {
             y -= (float) element.path("spacingAfter").asDouble(0);
         }
 
-        /** Draws an editor-positioned table without moving the document's flow cursor. */
+        /**
+         * Draws a positioned table, delegating to pagination when requested.
+         *
+         * @param element table definition with an absolute or resolved position
+         * @param context data context used by interpolated cells
+         * @param columns table column definitions
+         * @param rows resolved data rows
+         */
         private void drawAbsoluteTable(JsonNode element, JsonNode context, JsonNode columns,
                                        JsonNode rows) throws IOException {
             JsonNode position = element.path("position");
@@ -604,6 +618,11 @@ public final class DataPdf {
             float fontSize = (float) element.path("fontSize").asDouble(9);
             float headerFontSize = (float) element.path("headerFontSize").asDouble(fontSize);
             float padding = (float) element.path("cellPadding").asDouble(4);
+            if (element.path("paginate").asBoolean(false)) {
+                drawPaginatedAbsoluteTable(element, context, columns, rows, x, top, width,
+                        rowHeight, fontSize, headerFontSize, padding);
+                return;
+            }
             float[] widths;
             float tableHeight = rowHeight;
             float measurementWidth = contentWidth;
@@ -639,6 +658,74 @@ public final class DataPdf {
                 contentX = previousX;
                 contentWidth = previousWidth;
                 y = previousY;
+            }
+        }
+
+        /**
+         * Continues an editor-positioned table on later pages and records its final-page
+         * bounds so an element anchored below it follows the last rendered row.
+         *
+         * @param table positioned table definition
+         * @param context data context used by the table header
+         * @param columns column definitions
+         * @param rows resolved data rows
+         * @param x left position in PDF points
+         * @param top first-page top position in PDF points
+         * @param width table width in PDF points
+         * @param rowHeight minimum row and header height
+         * @param fontSize data-cell font size
+         * @param headerFontSize header font size
+         * @param padding horizontal cell padding
+         */
+        private void drawPaginatedAbsoluteTable(JsonNode table, JsonNode context, JsonNode columns,
+                                                JsonNode rows, float x, float top, float width,
+                                                float rowHeight, float fontSize, float headerFontSize,
+                                                float padding) throws IOException {
+            if (!Float.isFinite(rowHeight) || !Float.isFinite(fontSize)
+                    || !Float.isFinite(headerFontSize) || !Float.isFinite(padding)
+                    || rowHeight <= 0 || fontSize <= 0 || headerFontSize <= 0 || padding < 0
+                    || x < 0 || top < 0 || x + width > pageSize.getWidth()
+                    || top + rowHeight * 2 > pageSize.getHeight() - margin)
+                throw new IllegalArgumentException("Posição ou dimensões da tabela paginada fora da página");
+            float previousX = contentX;
+            float previousWidth = contentWidth;
+            float previousY = y;
+            boolean continued = false;
+            try {
+                contentX = x;
+                contentWidth = width;
+                float[] widths = columnWidths(columns);
+                y = pageSize.getHeight() - top;
+                float segmentStartY = y;
+                if (rows.size() > 0 && y - rowHeight
+                        - tableRowHeight(columns, rows.get(0), widths, rowHeight, fontSize, padding) < margin)
+                    throw new IllegalArgumentException("Tabela paginada começa sem espaço para a primeira linha");
+                drawTableRow(table, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
+                int rowIndex = 0;
+                for (JsonNode row : rows) {
+                    float actualHeight = tableRowHeight(columns, row, widths, rowHeight, fontSize, padding);
+                    if (actualHeight + rowHeight > pageSize.getHeight() - margin * 2)
+                        throw new IllegalArgumentException("Linha da tabela paginada maior que a página");
+                    if (y - actualHeight < margin) {
+                        newPage();
+                        continued = true;
+                        contentX = x;
+                        contentWidth = width;
+                        segmentStartY = y;
+                        if (y - rowHeight - actualHeight < margin)
+                            throw new IllegalArgumentException("Linha da tabela paginada não cabe após o cabeçalho");
+                        drawTableRow(table, columns, context, widths, rowHeight, headerFontSize, padding, true, false);
+                    }
+                    drawTableRow(table, columns, row, widths, actualHeight, fontSize, padding,
+                            false, rowIndex++ % 2 == 1);
+                }
+                renderedTop = pageSize.getHeight() - segmentStartY;
+                renderedHeight = segmentStartY - y;
+                renderedWidth = width;
+            } finally {
+                contentX = previousX;
+                contentWidth = previousWidth;
+                if (!continued) y = Math.min(previousY, y);
             }
         }
 

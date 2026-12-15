@@ -13,7 +13,8 @@ text, images, rules, repeated sections, and tables.
 
 `DataPdf` supports both flowing elements and elements with absolute `position`.
 They have different pagination rules. A flowing `TABLE` can continue on later
-pages and repeat the `pageHeader`; an absolute `TABLE` must fit on one page.
+pages and repeat the `pageHeader`; a positioned `TABLE` does so when `paginate`
+is enabled.
 Converting a flowing order template to absolute coordinates can therefore
 change the document, even when the first page looks similar. An editor must
 preserve unsupported flow constructs rather than discard them on save.
@@ -233,8 +234,9 @@ is true, its visible width and height determine its right and bottom edges.
 An anchored `LINE` uses the element's `width` as its stroke height and
 `position.width` as its length. With `fillToRight: true` and a `left` anchor,
 its length is recalculated from the resolved x to the page's right edge.
-This phase supports anchors within one page only: a positioned table
-that exceeds the page still fails, and linked elements do not yet paginate.
+By default anchors resolve within one page. A positioned table with `paginate: true`
+is an exception: it records its final-page bounds, so an element anchored to its
+bottom follows the last row. Other cross-page anchors are unsupported.
 
 ## Data paths and expressions
 
@@ -420,7 +422,8 @@ Table properties:
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `rowsPath` | string | `""` | Path to an array, resolved against the current context and then the root. A non-array renders no table. |
-| `position` | object | none | Optional `{ "x": 40, "y": 90, "width": 515 }` in PDF points from the page's top-left. Draws the table at that location without moving the flow cursor; the complete table must fit on one page. |
+| `position` | object | none | Optional `{ "x": 40, "y": 90, "width": 515 }` in PDF points from the page's top-left. The complete table must fit on one page unless `paginate` is enabled. |
+| `paginate` | boolean | `false` | With `position`, continues rows on later pages, repeating the page and table headers. An element anchored to the table's bottom follows the final row on the last page. Requires a top position or top anchor. |
 | `columns` | array | none | Column definitions. An absent or empty array renders no table. |
 | `rowHeight` | number | `22` | Header height and minimum data-row height. |
 | `fontSize` | number | `9` | Data-cell font size. |

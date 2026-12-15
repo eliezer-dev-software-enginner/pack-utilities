@@ -25,6 +25,43 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DataPdfTest {
     @TempDir Path directory;
 
+    /** Confirms that a positioned table paginates and its dependent total follows the last row. */
+    @Test
+    void positionedPaginatedTableKeepsFollowingElementOnItsLastPage() throws Exception {
+        String jsonc = """
+                {"page":{"size":"A4","margin":40},
+                 "fonts":{"regular":"/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+                          "bold":"/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"},
+                 "pageHeader":[{"id":"brand","type":"TEXT","value":"SALES HEADER",
+                                "position":{"x":40,"y":40,"width":300}}],
+                 "body":[
+                   {"id":"items","type":"TABLE","rowsPath":"rows","paginate":true,
+                    "rowHeight":26,"position":{"x":40,"y":130,"width":515},
+                    "columns":[{"header":"Item","value":"${name}","wrap":true}]},
+                   {"type":"TEXT","value":"TOTAL AFTER TABLE",
+                    "position":{"left":{"to":"items","edge":"left","offset":0},
+                                "top":{"to":"items","edge":"bottom","offset":12},"width":300}}
+                 ]}
+                """;
+        for (int count : new int[] {0, 2, 24, 25, 50, 51, 52, 60}) {
+            List<Map<String, String>> rows = new java.util.ArrayList<>();
+            for (int index = 1; index <= count; index++) rows.add(Map.of("name", "Item " + index));
+            Path output = directory.resolve("positioned-" + count + ".pdf");
+            DataPdf.write(output, jsonc, Map.of("rows", rows));
+            try (PDDocument document = PDDocument.load(output.toFile())) {
+                if (count >= 25) assertTrue(document.getNumberOfPages() > 1);
+                else assertEquals(1, document.getNumberOfPages());
+                PDFTextStripper stripper = new PDFTextStripper();
+                stripper.setStartPage(document.getNumberOfPages());
+                stripper.setEndPage(document.getNumberOfPages());
+                String lastPage = stripper.getText(document);
+                assertTrue(lastPage.contains("SALES HEADER"));
+                assertTrue(lastPage.contains("TOTAL AFTER TABLE"));
+                if (count > 0) assertTrue(lastPage.contains("Item " + count));
+            }
+        }
+    }
+
     @Test
     void repeatsPositionedHeaderIdsAndKeepsPaginatedTableBelowIt() throws Exception {
         String jsonc = """
