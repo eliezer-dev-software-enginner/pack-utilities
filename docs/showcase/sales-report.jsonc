@@ -1,0 +1,372 @@
+// Editable in Amigo PDF. Apply sales-report-data.json for the preview.
+{
+  "page": {
+    "size": "A4",
+    "orientation": "PORTRAIT",
+    "margin": 38
+  },
+  "fonts": {
+    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+  },
+  "amigoPdf": {
+    "previews": [
+      {
+        "value": "PEDRA & CAL / INTELIGÊNCIA COMERCIAL"
+      },
+      {},
+      {
+        "value": "Relatório de vendas"
+      },
+      {
+        "value": "Novembro de 2026"
+      },
+      {
+        "value": "Unidade Centro"
+      },
+      {
+        "value": "FATURAMENTO"
+      },
+      {
+        "value": "R$ 64.250,40"
+      },
+      {
+        "value": "PEDIDOS"
+      },
+      {
+        "value": "48"
+      },
+      {
+        "value": "ITENS"
+      },
+      {
+        "value": "525"
+      },
+      {
+        "columns": [
+          "01/11/2026",
+          "PV-2601",
+          "Cimento",
+          "Cimento Portland CP II 50 kg",
+          "2",
+          "R$ 79,80"
+        ]
+      },
+      {},
+      {
+        "value": "TOTAL DO PERÍODO"
+      },
+      {
+        "value": "R$ 64.250,40"
+      },
+      {
+        "value": "Fonte: pedidos fictícios para demonstração do layout."
+      }
+    ]
+  },
+  "pageHeader": [
+    {
+      "id": "sales-brand",
+      "type": "TEXT",
+      "value": "PEDRA & CAL / INTELIGÊNCIA COMERCIAL",
+      "fontSize": 8,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 38,
+        "y": 32,
+        "width": 519
+      }
+    },
+    {
+      "id": "sales-header-rule",
+      "type": "LINE",
+      "width": 2,
+      "color": "#D58B36",
+      "position": {
+        "x": 38,
+        "y": 56,
+        "width": 519
+      }
+    }
+  ],
+  "body": [
+    {
+      "id": "sales-title",
+      "type": "TEXT",
+      "value": "Relatório de vendas",
+      "fontSize": 20,
+      "bold": true,
+      "color": "#503B2A",
+      "align": "LEFT",
+      "position": {
+        "x": 38,
+        "y": 76,
+        "width": 519
+      }
+    },
+    {
+      "id": "sales-period",
+      "type": "TEXT",
+      "value": "${period}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#796858",
+      "align": "LEFT",
+      "position": {
+        "x": 38,
+        "y": 109,
+        "width": 220
+      }
+    },
+    {
+      "id": "sales-branch",
+      "type": "TEXT",
+      "value": "${branch}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#796858",
+      "align": "LEFT",
+      "position": {
+        "x": 295,
+        "y": 109,
+        "width": 240
+      }
+    },
+    {
+      "id": "sales-revenue-label",
+      "type": "TEXT",
+      "value": "FATURAMENTO",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 38,
+        "y": 138,
+        "width": 105
+      }
+    },
+    {
+      "id": "sales-revenue",
+      "type": "TEXT",
+      "value": "${revenue}",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 145,
+        "y": 138,
+        "width": 145
+      }
+    },
+    {
+      "id": "sales-orders-label",
+      "type": "TEXT",
+      "value": "PEDIDOS",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 310,
+        "y": 138,
+        "width": 70
+      }
+    },
+    {
+      "id": "sales-orders",
+      "type": "TEXT",
+      "value": "${orders}",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 382,
+        "y": 138,
+        "width": 40
+      }
+    },
+    {
+      "id": "sales-units-label",
+      "type": "TEXT",
+      "value": "ITENS",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 435,
+        "y": 138,
+        "width": 50
+      }
+    },
+    {
+      "id": "sales-units",
+      "type": "TEXT",
+      "value": "${units}",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#A15B22",
+      "align": "LEFT",
+      "position": {
+        "x": 485,
+        "y": 138,
+        "width": 70
+      }
+    },
+    {
+      "id": "sales-table",
+      "type": "TABLE",
+      "rowsPath": "sales",
+      "paginate": true,
+      "fontSize": 8.5,
+      "headerFontSize": 8.5,
+      "rowHeight": 24,
+      "cellPadding": 6,
+      "headerBackgroundColor": "#A15B22",
+      "headerTextColor": "#FFFFFF",
+      "textColor": "#000000",
+      "alternateRowColor": "#FBF5ED",
+      "borderColor": "#E1D5C7",
+      "borderWidth": 0.4,
+      "position": {
+        "x": 38,
+        "y": 170,
+        "width": 519
+      },
+      "columns": [
+        {
+          "header": "DATA",
+          "value": "${date}",
+          "weight": 1.05,
+          "align": "LEFT",
+          "wrap": false
+        },
+        {
+          "header": "PEDIDO",
+          "value": "${order}",
+          "weight": 0.9,
+          "align": "LEFT",
+          "wrap": false
+        },
+        {
+          "header": "CATEGORIA",
+          "value": "${category}",
+          "weight": 1.25,
+          "align": "LEFT",
+          "wrap": false
+        },
+        {
+          "header": "MATERIAL / DESCRIÇÃO",
+          "value": "${product}",
+          "weight": 3.5,
+          "align": "LEFT",
+          "wrap": true
+        },
+        {
+          "header": "QTD.",
+          "value": "${quantity}",
+          "weight": 0.7,
+          "align": "RIGHT",
+          "wrap": false
+        },
+        {
+          "header": "TOTAL",
+          "value": "${total}",
+          "weight": 1.15,
+          "align": "RIGHT",
+          "wrap": false
+        }
+      ]
+    },
+    {
+      "id": "sales-total-rule",
+      "type": "LINE",
+      "width": 1.5,
+      "color": "#D58B36",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 38
+        },
+        "top": {
+          "to": "sales-table",
+          "edge": "bottom",
+          "offset": 13
+        },
+        "width": 519
+      }
+    },
+    {
+      "id": "sales-total-label",
+      "type": "TEXT",
+      "value": "TOTAL DO PERÍODO",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#503B2A",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 290
+        },
+        "top": {
+          "to": "sales-total-rule",
+          "edge": "bottom",
+          "offset": 8
+        },
+        "width": 150
+      }
+    },
+    {
+      "id": "sales-total",
+      "type": "TEXT",
+      "value": "${revenue}",
+      "fontSize": 10,
+      "bold": true,
+      "color": "#503B2A",
+      "align": "RIGHT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 446
+        },
+        "top": {
+          "to": "sales-total-rule",
+          "edge": "bottom",
+          "offset": 8
+        },
+        "width": 111
+      }
+    },
+    {
+      "id": "sales-source",
+      "type": "TEXT",
+      "value": "Fonte: pedidos fictícios para demonstração do layout.",
+      "fontSize": 8,
+      "bold": false,
+      "color": "#796858",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 38
+        },
+        "top": {
+          "to": "sales-total-label",
+          "edge": "bottom",
+          "offset": 10
+        },
+        "width": 500
+      }
+    }
+  ]
+}

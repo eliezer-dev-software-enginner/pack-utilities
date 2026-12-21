@@ -7,7 +7,21 @@
 
 The renderer is intentionally data-driven. Application code maps its domain to
 plain objects, records, maps, and lists; the template controls pages, fonts,
-text, images, rules, conditional sections, repeated sections, and tables.
+text, images, rules, repeated sections, and tables.
+
+## Flow templates and visual editors
+
+`DataPdf` supports both flowing elements and elements with absolute `position`.
+They have different pagination rules. A flowing `TABLE` can continue on later
+pages and repeat the `pageHeader`; a positioned `TABLE` does so when `paginate`
+is enabled.
+Converting a flowing order template to absolute coordinates can therefore
+change the document, even when the first page looks similar. An editor must
+preserve unsupported flow constructs rather than discard them on save.
+
+When a document needs different sets of sections, keep separate template
+variants or compose them from static sections in the calling application.
+`DataPdf` renders the template it receives without a conditional element type.
 
 ```java
 import pack.utilities.pdf.DataPdf;
@@ -112,14 +126,8 @@ names. Use quoted JSON property names and values.
         { "header": "Total", "value": "${total}", "weight": 1 }
       ]
     },
-    {
-      "type": "IF",
-      "path": "showNotes",
-      "body": [
-        { "type": "LINE" },
-        { "type": "TEXT", "value": "${notes}" }
-      ]
-    }
+    { "type": "LINE" },
+    { "type": "TEXT", "value": "${notes}" }
   ]
 }
 ```
@@ -162,6 +170,8 @@ resource fails generation with `IOException`.
 `pageHeader` is an optional array of normal elements. It is rendered at the top
 of every page, including pages created by automatic table or content pagination.
 Expressions in a page header always resolve against the root data object.
+Positioned header elements may reuse their IDs on later pages. Their visible
+bottom edge reserves space above flowing body content on each page.
 
 Keep the header shorter than the available page height. Page breaks are disabled
 while the header itself is being rendered, so an oversized header is not split.
@@ -191,6 +201,42 @@ by visual editors:
 the remaining page width; when present it must be positive. Positioned text does
 not move the normal flow cursor and does not trigger automatic pagination. Elements
 without `position` preserve the existing top-to-bottom flow behavior.
+
+### Relative anchors (first phase)
+
+Positioned `TEXT`, `IMAGE`, `LINE`, and `TABLE` elements can have a stable `id` and use one
+horizontal anchor (`left` or `right`) and one vertical anchor (`top` or
+`bottom`) in place of `x` and `y`:
+
+```jsonc
+{
+  "body": [
+    {"id":"items", "type":"TABLE", "rowsPath":"items",
+     "position":{"left":{"to":"page","edge":"left","offset":40},
+                 "top":{"to":"page","edge":"top","offset":90},"width":300},
+     "columns":[{"header":"Name","value":"${name}"}]},
+    {"type":"TEXT", "value":"After the table",
+     "position":{"left":{"to":"items","edge":"left","offset":0},
+                 "top":{"to":"items","edge":"bottom","offset":10},"width":180}}
+  ]
+}
+```
+
+Offsets are PDF points. The target can be `page` or an earlier positioned
+positioned element's ID. Horizontal anchors accept `left` or `right`; vertical anchors
+accept `top` or `bottom`. A `right` anchor positions the element's right edge;
+a `bottom` anchor positions its base after measuring its rendered height. For
+example, `"right":{"to":"page","edge":"right","offset":-40}` places the
+element's right edge 40 pt inside the page. Table height uses the actual rows and wrapped cell text,
+so a dependent element moves when data changes. Missing or later targets fail
+generation. An anchored `IMAGE` retains `position.height`; when `preserveRatio`
+is true, its visible width and height determine its right and bottom edges.
+An anchored `LINE` uses the element's `width` as its stroke height and
+`position.width` as its length. With `fillToRight: true` and a `left` anchor,
+its length is recalculated from the resolved x to the page's right edge.
+By default anchors resolve within one page. A positioned table with `paginate: true`
+is an exception: it records its final-page bounds, so an element anchored to its
+bottom follows the last row. Other cross-page anchors are unsupported.
 
 ## Data paths and expressions
 
@@ -229,8 +275,8 @@ other Jackson-compatible objects can be supplied.
 ## Element reference
 
 Every element requires `type`. Type names are case-insensitive. Supported types
-are `TEXT`, `BAND`, `IMAGE`, `LINE`, `SPACER`, `TABLE`, `COLUMNS`, `REPEAT`, and
-`IF`. An unknown or missing type throws `IllegalArgumentException`.
+are `TEXT`, `IMAGE`, `LINE`, `TABLE`, and `REPEAT`. An unknown or missing
+type throws `IllegalArgumentException`.
 
 ### `TEXT`
 
@@ -253,37 +299,15 @@ Renders interpolated text and wraps it to the writable page width.
 | `fontSize` | number | `10` | Font size in points. |
 | `bold` | boolean | `false` | Uses the configured bold font. |
 | `align` | string | `LEFT` | `LEFT`, `CENTER`, or `RIGHT`, case-insensitive. Unknown values use left alignment. |
-| `color` | string | `#000000` | Text color as `#RRGGBB`. Invalid values fall back to black. |
+| `color` | string | `#000000` | Text color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. Invalid values fall back to black. |
+| `padding` | number | `0` | Horizontal inset in points on both sides of flowing text; also limits wrapping. |
+| `spacingBefore` | number | `0` | Nonnegative vertical space before a flowing element. It is ignored for absolute positions. |
 | `spacingAfter` | number | `7` | Vertical space in points after the final rendered line. |
+
+The optional `spacingBefore` also applies to flowing images, lines, and tables.
 
 Carriage returns and line feeds are converted to spaces. Remaining whitespace is
 normalized while wrapping. Explicit multiline text is not preserved.
-
-### `BAND`
-
-Renders a full-width colored band with one fitted text label. It is useful for
-section headers and status blocks without placing coordinates in application code.
-
-```jsonc
-{
-  "type": "BAND",
-  "value": "ORDER ITEMS",
-  "height": 24,
-  "backgroundColor": "#1F4E89",
-  "color": "#FFFFFF",
-  "fontSize": 10,
-  "bold": true,
-  "align": "LEFT",
-  "fitMode": "ELLIPSIS",
-  "padding": 7,
-  "spacingAfter": 8
-}
-```
-
-Text that exceeds the band width is truncated with an ellipsis by default. Set
-`fitMode` to `SHRINK` when the complete value is mandatory, such as a financial
-total; the renderer reduces the font size just enough to preserve the entire
-text. `color` and `backgroundColor` accept `#RRGGBB` values.
 
 ### `IMAGE`
 
@@ -316,6 +340,26 @@ image when both source dimensions are below the configured maxima. HTTP URLs,
 data URLs, and `file:` URIs are not fetched or decoded; pass a filesystem path.
 If neither the path nor fallback yields bytes, the element renders nothing.
 
+Visual editors may opt into absolute placement by replacing the flow sizing
+properties with `position`:
+
+```jsonc
+{
+  "type": "IMAGE",
+  "fallbackResource": "/assets/default-logo.png",
+  "preserveRatio": true,
+  "position": { "x": 40, "y": 60, "width": 100, "height": 80 }
+}
+```
+
+All four values are PDF points. `x` and `y` are measured from the page's
+top-left corner, while `width` and `height` are required positive dimensions.
+The complete rectangle must remain inside the page. `preserveRatio` defaults to
+`true`; when enabled, the image is scaled to fit inside the rectangle and keeps
+its top-left anchor at `x/y`. When `false`, the image fills the rectangle and may
+be stretched. An absolute image does not move the normal flow cursor and
+ignores `maxWidth`, `maxHeight`, `align`, and `spacingAfter`.
+
 `maxWidth` and `maxHeight` apply to the complete image canvas. White or
 transparent margins embedded in the source file therefore consume layout space
 and make the visible artwork appear smaller or farther from the page edge. Trim
@@ -333,20 +377,25 @@ Draws a horizontal rule across the writable page width.
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `width` | number | `0.5` | Stroke width in points. |
-| `color` | string | `#000000` | Stroke color as `#RRGGBB`. |
+| `color` | string | `#000000` | Stroke color as `#RRGGBB`, `#RGB` or `#RGBA`; alpha is ignored. |
 | `spacingAfter` | number | `8` | Vertical space after the rule. |
 
-### `SPACER`
-
-Consumes vertical space.
+Visual editors may position a line independently from the vertical flow:
 
 ```jsonc
-{ "type": "SPACER", "height": 16 }
+{
+  "type": "LINE",
+  "width": 2,
+  "color": "#1F2937",
+  "position": { "x": 40, "y": 120, "width": 180 }
+}
 ```
 
-| Property | Type | Default | Behavior |
-| --- | --- | --- | --- |
-| `height` | number | `12` | Vertical space in points. |
+Inside `position`, `width` is the horizontal length measured from `x`. The
+element-level `width` remains the stroke thickness. Coordinates use PDF points
+from the page's top-left corner. The complete stroke must remain inside the page;
+an absolute line does not move the normal flow cursor and ignores
+`spacingAfter`.
 
 ### `TABLE`
 
@@ -373,8 +422,10 @@ Table properties:
 | Property | Type | Default | Behavior |
 | --- | --- | --- | --- |
 | `rowsPath` | string | `""` | Path to an array, resolved against the current context and then the root. A non-array renders no table. |
+| `position` | object | none | Optional `{ "x": 40, "y": 90, "width": 515 }` in PDF points from the page's top-left. The complete table must fit on one page unless `paginate` is enabled. |
+| `paginate` | boolean | `false` | With `position`, continues rows on later pages, repeating the page and table headers. An element anchored to the table's bottom follows the final row on the last page. Requires a top position or top anchor. |
 | `columns` | array | none | Column definitions. An absent or empty array renders no table. |
-| `rowHeight` | number | `22` | Fixed height for header and data rows. |
+| `rowHeight` | number | `22` | Header height and minimum data-row height. |
 | `fontSize` | number | `9` | Data-cell font size. |
 | `headerFontSize` | number | `fontSize` | Header font size. |
 | `cellPadding` | number | `4` | Horizontal cell padding. |
@@ -395,45 +446,17 @@ Column properties:
 | `value` | string | `""` | Cell text with expressions resolved against the row, then root data. |
 | `weight` | number | `1` | Relative share of the writable table width. |
 | `align` | string | `LEFT` | Cell alignment: `LEFT`, `CENTER`, or `RIGHT`. |
+| `wrap` | boolean | `false` | Wraps the complete cell text and grows its data row to fit. |
 
 Column widths are proportional. For weights `3` and `1`, the first column uses
 75% and the second uses 25% of the writable width.
 
-Headers use the bold font. Each row has a fixed height; cell text does not wrap
-and is truncated with `…` when it exceeds the available width. Newlines in cell
-values are converted to spaces.
+Headers use the bold font. By default, cell text is truncated with `…` when it
+exceeds the available width. Set `wrap: true` on a column to keep the complete
+text; that row grows as needed. Wrapped whitespace is normalized to spaces.
 
 When the next row would cross the bottom margin, `DataPdf` starts a new page,
 renders `pageHeader`, and repeats the table header before continuing the rows.
-
-### `COLUMNS`
-
-Renders independent vertical bodies side by side, then continues below the
-lowest column. This is intended for compact headers, customer summaries and
-commercial-condition blocks.
-
-```jsonc
-{
-  "type": "COLUMNS",
-  "gap": 16,
-  "minHeight": 48,
-  "spacingAfter": 10,
-  "columns": [
-    { "weight": 2, "body": [
-      { "type": "TEXT", "value": "${customer.name}", "bold": true }
-    ]},
-    { "weight": 1, "body": [
-      { "type": "TEXT", "value": "${date}", "align": "RIGHT" }
-    ]}
-  ]
-}
-```
-
-`weight` controls the relative width and `gap` is measured in points.
-`minHeight` reserves enough vertical space before the block starts. A `COLUMNS`
-block cannot cross a page boundary; keep its content compact and choose a
-`minHeight` that covers the tallest column. Nested tables that require pagination
-should remain outside columns.
 
 ### `REPEAT`
 
@@ -457,39 +480,7 @@ Renders a nested body once for every item in an array.
 | `path` | string | yes | Path to an array. A missing or non-array value renders nothing. |
 | `body` | array | yes | Elements rendered with each array item as the current context. |
 
-Nested `REPEAT`, `IF`, and `TABLE` elements are supported.
-
-### `IF`
-
-Conditionally renders a nested body.
-
-```jsonc
-{
-  "type": "IF",
-  "path": "status",
-  "equals": "PAID",
-  "body": [
-    { "type": "TEXT", "value": "Paid", "bold": true }
-  ]
-}
-```
-
-| Property | Type | Required | Behavior |
-| --- | --- | --- | --- |
-| `path` | string | yes | Value tested against the current context, then root data. |
-| `equals` | string | no | When present, visibility is an exact, case-sensitive comparison with the value converted to text. |
-| `body` | array | yes | Elements rendered when the condition is true. |
-
-Without `equals`, truthiness is:
-
-- boolean: `true` is visible;
-- number: any non-zero value is visible;
-- string: any non-blank value is visible;
-- missing or `null`: hidden;
-- object or array: currently hidden because they do not produce scalar text.
-
-Use an explicit boolean such as `showBankDetails` when testing whether a
-collection or object should appear.
+Nested `REPEAT` and `TABLE` elements are supported.
 
 ## Pagination behavior
 
@@ -498,11 +489,11 @@ element would cross the bottom margin.
 
 - `TEXT` estimates the complete wrapped block before rendering it.
 - `IMAGE` estimates the scaled image height.
-- `SPACER` and `LINE` check their required height.
+- `spacingBefore` and `LINE` check their required height.
 - `TABLE` paginates between rows and repeats its header.
 - `pageHeader` is rendered on every page before body content resumes.
 
-A single text block, image, spacer, or table row taller than the writable page
+A single text block, image, or table row taller than the writable page
 height is not split internally. Keep individual elements within the page area.
 
 ## Resource and output behavior
@@ -601,17 +592,9 @@ Extend `DataPdf` and its tests before publishing templates that depend on them.
         }
       ]
     },
-    { "type": "SPACER", "height": 6 },
-    { "type": "TEXT", "value": "Total: ${total}", "fontSize": 16, "bold": true, "align": "RIGHT" },
-    {
-      "type": "IF",
-      "path": "showNotes",
-      "body": [
-        { "type": "SPACER", "height": 8 },
-        { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingAfter": 3 },
-        { "type": "TEXT", "value": "${notes}", "fontSize": 9 }
-      ]
-    },
+    { "type": "TEXT", "value": "Total: ${total}", "fontSize": 16, "bold": true, "align": "RIGHT", "spacingBefore": 6 },
+    { "type": "TEXT", "value": "Notes", "fontSize": 10, "bold": true, "spacingBefore": 8, "spacingAfter": 3 },
+    { "type": "TEXT", "value": "${notes}", "fontSize": 9 }
   ]
 }
 ```

@@ -1,0 +1,393 @@
+{
+  "period": "Novembro de 2026",
+  "branch": "Unidade Centro",
+  "revenue": "R$ 64.250,40",
+  "orders": "48",
+  "units": "525",
+  "sales": [
+    {
+      "date": "01/11/2026",
+      "order": "PV-2601",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "2",
+      "total": "R$ 79,80"
+    },
+    {
+      "date": "01/11/2026",
+      "order": "PV-2602",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "9",
+      "total": "R$ 1.152,00"
+    },
+    {
+      "date": "02/11/2026",
+      "order": "PV-2603",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "16",
+      "total": "R$ 3.960,00"
+    },
+    {
+      "date": "02/11/2026",
+      "order": "PV-2604",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "4",
+      "total": "R$ 139,20"
+    },
+    {
+      "date": "03/11/2026",
+      "order": "PV-2605",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "11",
+      "total": "R$ 3.179,00"
+    },
+    {
+      "date": "04/11/2026",
+      "order": "PV-2606",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "18",
+      "total": "R$ 1.360,80"
+    },
+    {
+      "date": "04/11/2026",
+      "order": "PV-2607",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "6",
+      "total": "R$ 1.319,40"
+    },
+    {
+      "date": "05/11/2026",
+      "order": "PV-2608",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "13",
+      "total": "R$ 552,50"
+    },
+    {
+      "date": "05/11/2026",
+      "order": "PV-2609",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "20",
+      "total": "R$ 798,00"
+    },
+    {
+      "date": "06/11/2026",
+      "order": "PV-2610",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "8",
+      "total": "R$ 1.024,00"
+    },
+    {
+      "date": "07/11/2026",
+      "order": "PV-2611",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "15",
+      "total": "R$ 3.712,50"
+    },
+    {
+      "date": "07/11/2026",
+      "order": "PV-2612",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "3",
+      "total": "R$ 104,40"
+    },
+    {
+      "date": "08/11/2026",
+      "order": "PV-2613",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "10",
+      "total": "R$ 2.890,00"
+    },
+    {
+      "date": "08/11/2026",
+      "order": "PV-2614",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "17",
+      "total": "R$ 1.285,20"
+    },
+    {
+      "date": "09/11/2026",
+      "order": "PV-2615",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "5",
+      "total": "R$ 1.099,50"
+    },
+    {
+      "date": "10/11/2026",
+      "order": "PV-2616",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "12",
+      "total": "R$ 510,00"
+    },
+    {
+      "date": "10/11/2026",
+      "order": "PV-2617",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "19",
+      "total": "R$ 758,10"
+    },
+    {
+      "date": "11/11/2026",
+      "order": "PV-2618",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "7",
+      "total": "R$ 896,00"
+    },
+    {
+      "date": "11/11/2026",
+      "order": "PV-2619",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "14",
+      "total": "R$ 3.465,00"
+    },
+    {
+      "date": "12/11/2026",
+      "order": "PV-2620",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "2",
+      "total": "R$ 69,60"
+    },
+    {
+      "date": "13/11/2026",
+      "order": "PV-2621",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "9",
+      "total": "R$ 2.601,00"
+    },
+    {
+      "date": "13/11/2026",
+      "order": "PV-2622",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "16",
+      "total": "R$ 1.209,60"
+    },
+    {
+      "date": "14/11/2026",
+      "order": "PV-2623",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "4",
+      "total": "R$ 879,60"
+    },
+    {
+      "date": "14/11/2026",
+      "order": "PV-2624",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "11",
+      "total": "R$ 467,50"
+    },
+    {
+      "date": "15/11/2026",
+      "order": "PV-2625",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "18",
+      "total": "R$ 718,20"
+    },
+    {
+      "date": "16/11/2026",
+      "order": "PV-2626",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "6",
+      "total": "R$ 768,00"
+    },
+    {
+      "date": "16/11/2026",
+      "order": "PV-2627",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "13",
+      "total": "R$ 3.217,50"
+    },
+    {
+      "date": "17/11/2026",
+      "order": "PV-2628",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "20",
+      "total": "R$ 696,00"
+    },
+    {
+      "date": "17/11/2026",
+      "order": "PV-2629",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "8",
+      "total": "R$ 2.312,00"
+    },
+    {
+      "date": "18/11/2026",
+      "order": "PV-2630",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "15",
+      "total": "R$ 1.134,00"
+    },
+    {
+      "date": "19/11/2026",
+      "order": "PV-2631",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "3",
+      "total": "R$ 659,70"
+    },
+    {
+      "date": "19/11/2026",
+      "order": "PV-2632",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "10",
+      "total": "R$ 425,00"
+    },
+    {
+      "date": "20/11/2026",
+      "order": "PV-2633",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "17",
+      "total": "R$ 678,30"
+    },
+    {
+      "date": "20/11/2026",
+      "order": "PV-2634",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "5",
+      "total": "R$ 640,00"
+    },
+    {
+      "date": "21/11/2026",
+      "order": "PV-2635",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "12",
+      "total": "R$ 2.970,00"
+    },
+    {
+      "date": "22/11/2026",
+      "order": "PV-2636",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "19",
+      "total": "R$ 661,20"
+    },
+    {
+      "date": "22/11/2026",
+      "order": "PV-2637",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "7",
+      "total": "R$ 2.023,00"
+    },
+    {
+      "date": "23/11/2026",
+      "order": "PV-2638",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "14",
+      "total": "R$ 1.058,40"
+    },
+    {
+      "date": "23/11/2026",
+      "order": "PV-2639",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "2",
+      "total": "R$ 439,80"
+    },
+    {
+      "date": "24/11/2026",
+      "order": "PV-2640",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "9",
+      "total": "R$ 382,50"
+    },
+    {
+      "date": "25/11/2026",
+      "order": "PV-2641",
+      "category": "Cimento",
+      "product": "Cimento Portland CP II 50 kg",
+      "quantity": "16",
+      "total": "R$ 638,40"
+    },
+    {
+      "date": "25/11/2026",
+      "order": "PV-2642",
+      "category": "Revestimento",
+      "product": "Porcelanato acetinado areia 60 × 60 cm",
+      "quantity": "4",
+      "total": "R$ 512,00"
+    },
+    {
+      "date": "26/11/2026",
+      "order": "PV-2643",
+      "category": "Elétrica",
+      "product": "Cabo flexível 2,5 mm² rolo 100 m",
+      "quantity": "11",
+      "total": "R$ 2.722,50"
+    },
+    {
+      "date": "26/11/2026",
+      "order": "PV-2644",
+      "category": "Hidráulica",
+      "product": "Tubo PVC soldável 25 mm barra 6 m",
+      "quantity": "18",
+      "total": "R$ 626,40"
+    },
+    {
+      "date": "27/11/2026",
+      "order": "PV-2645",
+      "category": "Tintas",
+      "product": "Tinta acrílica fosca branco gelo 18 L",
+      "quantity": "6",
+      "total": "R$ 1.734,00"
+    },
+    {
+      "date": "28/11/2026",
+      "order": "PV-2646",
+      "category": "Ferragens",
+      "product": "Vergalhão CA-50 10 mm barra 12 m",
+      "quantity": "13",
+      "total": "R$ 982,80"
+    },
+    {
+      "date": "28/11/2026",
+      "order": "PV-2647",
+      "category": "Madeiras",
+      "product": "Chapa compensada plastificada 18 mm",
+      "quantity": "20",
+      "total": "R$ 4.398,00"
+    },
+    {
+      "date": "29/11/2026",
+      "order": "PV-2648",
+      "category": "Argamassas",
+      "product": "Argamassa colante AC III 20 kg",
+      "quantity": "8",
+      "total": "R$ 340,00"
+    }
+  ]
+}

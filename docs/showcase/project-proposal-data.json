@@ -1,0 +1,15 @@
+{
+  "project": "Portal de atendimento ao cliente",
+  "client": "Serra Verde Equipamentos",
+  "date": "14 de dezembro de 2026",
+  "challenge": "Centralizar solicitações, documentos e acompanhamento de chamados em uma experiência simples para clientes e equipe interna. A proposta prioriza clareza de status, acesso por celular e redução do trabalho manual de triagem.",
+  "milestones": [
+    { "stage": "01 · Descoberta", "deliverable": "Mapeamento dos fluxos, perfis e indicadores de sucesso", "deadline": "Semana 1" },
+    { "stage": "02 · Protótipo", "deliverable": "Telas navegáveis e validação com usuários convidados", "deadline": "Semanas 2–3" },
+    { "stage": "03 · Implementação", "deliverable": "Portal responsivo, painel de chamados e testes funcionais", "deadline": "Semanas 4–7" },
+    { "stage": "04 · Entrega", "deliverable": "Treinamento, documentação de operação e publicação assistida", "deadline": "Semana 8" }
+  ],
+  "price": "R$ 42.000,00",
+  "payment": "30% na aprovação, 40% após o protótipo e 30% na entrega.",
+  "validUntil": "15 de janeiro de 2027"
+}

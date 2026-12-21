@@ -1,0 +1,394 @@
+// Editable in Amigo PDF. Apply the matching -data.json for the preview.
+{
+  "page": {
+    "size": "A4",
+    "orientation": "PORTRAIT",
+    "margin": 48
+  },
+  "fonts": {
+    "regular": "/pack/utilities/pdf/fonts/DejaVuSans.ttf",
+    "bold": "/pack/utilities/pdf/fonts/DejaVuSans-Bold.ttf"
+  },
+  "amigoPdf": {
+    "previews": [
+      {
+        "value": "ÓRBITA / CONSULTORIA DIGITAL"
+      },
+      {},
+      {
+        "value": "PROPOSTA DE PROJETO"
+      },
+      {
+        "value": "Portal de atendimento ao cliente"
+      },
+      {
+        "value": "Serra Verde Equipamentos"
+      },
+      {
+        "value": "14 de dezembro de 2026"
+      },
+      {
+        "value": "O DESAFIO"
+      },
+      {
+        "value": "Centralizar solicitações, documentos e acompanhamento de chamados em uma experiência simples para clientes e equipe interna. A proposta prioriza clareza de status, acesso por celular e redução do trabalho manual de triagem."
+      },
+      {
+        "value": "ENTREGAS E PRAZOS"
+      },
+      {
+        "columns": [
+          "01 · Descoberta",
+          "Mapeamento dos fluxos, perfis e indicadores de sucesso",
+          "Semana 1"
+        ]
+      },
+      {
+        "value": "INVESTIMENTO"
+      },
+      {
+        "value": "R$ 42.000,00"
+      },
+      {
+        "value": "30% na aprovação, 40% após o protótipo e 30% na entrega."
+      },
+      {},
+      {
+        "value": "15 de janeiro de 2027"
+      }
+    ]
+  },
+  "pageHeader": [
+    {
+      "id": "proposal-brand",
+      "type": "TEXT",
+      "value": "ÓRBITA / CONSULTORIA DIGITAL",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#6856A5",
+      "align": "LEFT",
+      "position": {
+        "x": 48,
+        "y": 40,
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-header-rule",
+      "type": "LINE",
+      "width": 2,
+      "color": "#6856A5",
+      "position": {
+        "x": 48,
+        "y": 62,
+        "width": 499
+      }
+    }
+  ],
+  "body": [
+    {
+      "id": "proposal-title",
+      "type": "TEXT",
+      "value": "PROPOSTA DE PROJETO",
+      "fontSize": 19,
+      "bold": true,
+      "color": "#29234B",
+      "align": "LEFT",
+      "position": {
+        "x": 48,
+        "y": 84,
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-project",
+      "type": "TEXT",
+      "value": "${project}",
+      "fontSize": 13,
+      "bold": false,
+      "color": "#6856A5",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-title",
+          "edge": "bottom",
+          "offset": 6
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-client",
+      "type": "TEXT",
+      "value": "${client}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#635F72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-project",
+          "edge": "bottom",
+          "offset": 15
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-date",
+      "type": "TEXT",
+      "value": "${date}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#635F72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-client",
+          "edge": "bottom",
+          "offset": 2
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-challenge-label",
+      "type": "TEXT",
+      "value": "O DESAFIO",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#6856A5",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-date",
+          "edge": "bottom",
+          "offset": 20
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-challenge",
+      "type": "TEXT",
+      "value": "${challenge}",
+      "fontSize": 10,
+      "bold": false,
+      "color": "#292840",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-challenge-label",
+          "edge": "bottom",
+          "offset": 6
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-deliveries-label",
+      "type": "TEXT",
+      "value": "ENTREGAS E PRAZOS",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#6856A5",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 48
+        },
+        "top": {
+          "to": "proposal-challenge",
+          "edge": "bottom",
+          "offset": 19
+        },
+        "width": 499
+      }
+    },
+    {
+      "id": "proposal-milestones",
+      "type": "TABLE",
+      "rowsPath": "milestones",
+      "fontSize": 9,
+      "headerFontSize": 9,
+      "rowHeight": 29,
+      "cellPadding": 7,
+      "headerBackgroundColor": "#6856A5",
+      "headerTextColor": "#FFFFFF",
+      "textColor": "#000000",
+      "alternateRowColor": "#F5F2FB",
+      "borderColor": "#DDD6ED",
+      "borderWidth": 0.5,
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-deliveries-label",
+          "edge": "bottom",
+          "offset": 12
+        },
+        "width": 503
+      },
+      "columns": [
+        {
+          "header": "ETAPA",
+          "value": "${stage}",
+          "weight": 1.4,
+          "align": "LEFT",
+          "wrap": false
+        },
+        {
+          "header": "ENTREGA",
+          "value": "${deliverable}",
+          "weight": 3.6,
+          "align": "LEFT",
+          "wrap": true
+        },
+        {
+          "header": "PRAZO",
+          "value": "${deadline}",
+          "weight": 1.1,
+          "align": "RIGHT",
+          "wrap": false
+        }
+      ]
+    },
+    {
+      "id": "proposal-price-label",
+      "type": "TEXT",
+      "value": "INVESTIMENTO",
+      "fontSize": 9,
+      "bold": true,
+      "color": "#6856A5",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-milestones",
+          "edge": "bottom",
+          "offset": 17
+        },
+        "width": 503
+      }
+    },
+    {
+      "id": "proposal-price",
+      "type": "TEXT",
+      "value": "${price}",
+      "fontSize": 17,
+      "bold": true,
+      "color": "#29234B",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-price-label",
+          "edge": "bottom",
+          "offset": 4
+        },
+        "width": 503
+      }
+    },
+    {
+      "id": "proposal-payment",
+      "type": "TEXT",
+      "value": "${payment}",
+      "fontSize": 9,
+      "bold": false,
+      "color": "#635F72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-price",
+          "edge": "bottom",
+          "offset": 7
+        },
+        "width": 503
+      }
+    },
+    {
+      "id": "proposal-footer-rule",
+      "type": "LINE",
+      "width": 0.7,
+      "color": "#DDD6ED",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-payment",
+          "edge": "bottom",
+          "offset": 20
+        },
+        "width": 503
+      }
+    },
+    {
+      "id": "proposal-validity",
+      "type": "TEXT",
+      "value": "${validUntil}",
+      "fontSize": 8.5,
+      "bold": false,
+      "color": "#635F72",
+      "align": "LEFT",
+      "position": {
+        "left": {
+          "to": "page",
+          "edge": "left",
+          "offset": 46
+        },
+        "top": {
+          "to": "proposal-footer-rule",
+          "edge": "bottom",
+          "offset": 8
+        },
+        "width": 503
+      }
+    }
+  ]
+}
